@@ -6,6 +6,7 @@ import com.stack.ecom.entity.Product;
 import com.stack.ecom.entity.ProductVariant;
 import com.stack.ecom.repository.CouponRepository;
 import com.stack.ecom.repository.ProductVariantRepository;
+import com.stack.ecom.services.checkout.PaymentRecovery;
 import com.stack.ecom.services.checkout.RefundService;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.stack.ecom.entity.User;
@@ -17,8 +18,10 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -38,6 +41,7 @@ class PaymentFlowTest extends ShopTestSupport {
 
     @SpyBean RazorpayGateway gateway;
     @Autowired RefundService refunds;
+    @Autowired PaymentRecovery recovery;
     @Autowired CouponRepository coupons;
     @Autowired ProductVariantRepository variants;
 
@@ -184,6 +188,24 @@ class PaymentFlowTest extends ShopTestSupport {
 
         assertThat(placedOrdersOf(user).size()).isEqualTo(1);
         assertThat(placedOrdersOf(user).get(0).getAddress()).isEqualTo("1 Test Street, Pune, MH - 411001, India");
+    }
+
+    @Test
+    void paymentNobodyReportedIsFoundAndPlaced() throws Exception {
+        User paid = newCustomer(), abandoned = newCustomer();
+        addToCart(paid, newProduct(500, 5));
+        addToCart(abandoned, newProduct(500, 5));
+        String paidOrder = startPayment(paid, DELIVERY);
+        startPayment(abandoned, DELIVERY);
+        doReturn(Optional.empty()).when(gateway).findCapturedPayment(anyString());
+        doReturn(Optional.of("pay_" + UUID.randomUUID())).when(gateway).findCapturedPayment(paidOrder);
+
+        recovery.recoverRecent();
+        assertThat(placedOrdersOf(paid).size()).as("too soon, the customer may still be paying").isZero();
+
+        recovery.recover(Instant.now().minusSeconds(3600), Instant.now().plusSeconds(1));
+        assertThat(placedOrdersOf(paid).size()).isEqualTo(1);
+        assertThat(placedOrdersOf(abandoned).size()).isZero();
     }
 
     @Test

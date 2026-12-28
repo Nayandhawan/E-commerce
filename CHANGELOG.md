@@ -7,6 +7,7 @@ The first release. The main app is ready to deploy with Razorpay test keys.
 ### Highlights
 - **Orders need a verified payment.** The server prices the cart, checks Razorpay's signature and places each order once.
 - **Orders survive a closed browser.** A Razorpay webhook places the order if the customer never returns to the page.
+- **Unreported payments are found.** Every five minutes the shop asks Razorpay about unfinished payments from the last day.
 - **Refunds are automatic.** Cancelled, returned, sold-out and changed-cart payments are refunded, with retries if Razorpay is down.
 - **Sizes and colours count.** The chosen option is saved on the order and uses its own stock.
 

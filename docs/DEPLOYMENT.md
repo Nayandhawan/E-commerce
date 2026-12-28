@@ -36,7 +36,8 @@ ShopKart ships as one Docker image. It needs MySQL 8 and a folder that survives 
 ## Razorpay
 
 1. In **test mode**, create API keys and set them as above.
-2. Add a webhook for `https://<your-domain>/api/payment/webhook` with the event **payment.captured**.
+2. Recommended: add a webhook for `https://<your-domain>/api/payment/webhook` with the event **payment.captured**.
+   Without it, an unreported payment is still found, but takes up to about 8 minutes.
 3. Leave automatic capture on. It is Razorpay's default, and orders count on it.
 4. Buy something with a [test card](https://razorpay.com/docs/payments/payments/test-card-details/), then cancel the order and check that the refund appears in the dashboard.
 

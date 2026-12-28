@@ -106,14 +106,15 @@ sequenceDiagram
 | Double click, or browser and webhook together | One order |
 | Two people buy the last item | One gets it, the other is refunded |
 | The browser closes right after paying | The webhook places the order |
+| Neither the browser nor the webhook reports the payment | Every 5 minutes the shop asks Razorpay about unfinished payments |
 | Razorpay is down during a refund | The refund is saved and retried every 10 minutes |
 
-Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout/PaymentFlowTest.java), apart from Razorpay's own systems, which the tests replace with a stand-in.
+Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout/PaymentFlowTest.java), with Razorpay's own systems replaced by a stand-in. Payment, recovery and refund were also run by hand against Razorpay's test mode.
 
 ## 🧪 Tests
 
 ```bash
-./mvnw test                                                      # 33 server tests, no database needed
+./mvnw test                                                      # 34 server tests, no database needed
 cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 10 front end tests
 ```
 
