@@ -162,7 +162,7 @@ ALTER TABLE cart_items DROP INDEX UKshvxaq4vg05f3q75fnnel0klb;
 ### Default Admin Account
 ```
 Email:    admin@test.com
-Password: admin
+Password: the ADMIN_PASSWORD environment variable (no admin is created if it is unset)
 ```
 
 ---

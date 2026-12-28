@@ -24,6 +24,8 @@ public class ImageController {
             byte[] data = imageStorageService.load(type, filename);
             return ResponseEntity.ok()
                     .header(HttpHeaders.CACHE_CONTROL, "max-age=31536000, immutable")
+                    // Older uploads may include SVG files, which can carry scripts
+                    .header("Content-Security-Policy", "default-src 'none'; sandbox")
                     .contentType(MediaType.parseMediaType(resolveMimeType(filename)))
                     .body(data);
         } catch (IOException e) {

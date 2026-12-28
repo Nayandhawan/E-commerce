@@ -26,7 +26,7 @@ spring:
             maxAge: 3600
       discovery:
         locator:
-          enabled: true
+          enabled: false   # routes below are the only way in
           lower-case-service-id: true
       routes:
         # ── User Service ──────────────────────────────────────────────────

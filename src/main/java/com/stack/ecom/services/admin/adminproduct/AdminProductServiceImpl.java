@@ -11,7 +11,10 @@ import com.stack.ecom.repository.ProductRepository;
 import com.stack.ecom.repository.StockSubscriptionRepository;
 import com.stack.ecom.services.notification.NotificationService;
 import com.stack.ecom.services.storage.ImageStorageService;
+import com.stack.ecom.exceptions.ValidationException;
+import com.stack.ecom.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -29,12 +32,15 @@ public class AdminProductServiceImpl implements AdminProductService {
     private final ProductImageRepository productImageRepository;
     private final StockSubscriptionRepository stockSubscriptionRepository;
     private final NotificationService notificationService;
+    private final OrderRepository orderRepository;
 
     public AdminProductServiceImpl(ProductRepository productRepository, CategoryRepository categoryRepository,
                                    ImageStorageService imageStorageService,
                                    ProductImageRepository productImageRepository,
                                    StockSubscriptionRepository stockSubscriptionRepository,
-                                   NotificationService notificationService) {
+                                   NotificationService notificationService,
+                                   OrderRepository orderRepository) {
+        this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.imageStorageService = imageStorageService;
@@ -44,6 +50,7 @@ public class AdminProductServiceImpl implements AdminProductService {
     }
 
     public ProductDto addProduct(ProductDto productDto) throws IOException {
+        validate(productDto);
         Product product = new Product();
         product.setName(productDto.getName());
         product.setDescription(productDto.getDescription());
@@ -64,9 +71,16 @@ public class AdminProductServiceImpl implements AdminProductService {
         return productRepository.findAllByNameContainingWithCategory(name).stream().map(Product::getDto).collect(Collectors.toList());
     }
 
+    @Transactional
     public boolean deleteProductById(Long id) {
         Optional<Product> optionalProduct = productRepository.findById(id);
         if (optionalProduct.isPresent()) {
+            // Deleting it would also delete its lines from past orders
+            if (orderRepository.existsPlacedOrderWithProduct(id)) {
+                throw new ValidationException("This product has been ordered, so it cannot be deleted. Set its stock to 0 instead.");
+            }
+            stockSubscriptionRepository.deleteAll(stockSubscriptionRepository.findByProductId(id));
+            productImageRepository.deleteAll(productImageRepository.findByProductId(id));
             productRepository.deleteById(id);
             return true;
         }
@@ -77,7 +91,9 @@ public class AdminProductServiceImpl implements AdminProductService {
         return productRepository.findById(productId).map(Product::getDto).orElse(null);
     }
 
+    @Transactional
     public ProductDto updateProduct(Long productId, ProductDto productDto) throws IOException {
+        validate(productDto);
         Optional<Product> optionalProduct = productRepository.findById(productId);
         Optional<Category> optionalCategory = categoryRepository.findById(productDto.getCategoryId());
         if (optionalProduct.isPresent() && optionalCategory.isPresent()) {
@@ -87,14 +103,7 @@ public class AdminProductServiceImpl implements AdminProductService {
             product.setDescription(productDto.getDescription());
             product.setCategory(optionalCategory.get());
 
-            if (productDto.getStockQuantity() != null) {
-                long oldStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0L;
-                long newStock = productDto.getStockQuantity();
-                product.setStockQuantity(newStock);
-                if (oldStock == 0 && newStock > 0) {
-                    notifyStockSubscribers(product);
-                }
-            }
+            if (productDto.getStockQuantity() != null) setStock(product, productDto.getStockQuantity());
 
             if (productDto.getImg() != null) {
                 String imgUrl = imageStorageService.save(productDto.getImg(), "products");
@@ -106,12 +115,31 @@ public class AdminProductServiceImpl implements AdminProductService {
         return null;
     }
 
-    private void notifyStockSubscribers(Product product) {
-        List<StockSubscription> subs = stockSubscriptionRepository.findByProductId(product.getId());
-        for (StockSubscription sub : subs) {
-            notificationService.create(sub.getUser().getId(),
-                "\"" + product.getName() + "\" is back in stock! Grab it before it runs out.");
+    @Transactional
+    public boolean updateStock(Long productId, long quantity) {
+        Optional<Product> product = productRepository.findById(productId);
+        product.ifPresent(p -> productRepository.save(setStock(p, quantity)));
+        return product.isPresent();
+    }
+
+    private Product setStock(Product product, long quantity) {
+        boolean backInStock = product.getStockQuantity() == 0 && quantity > 0;
+        product.setStockQuantity(quantity);
+        if (backInStock) {
+            List<StockSubscription> subscriptions = stockSubscriptionRepository.findByProductId(product.getId());
+            subscriptions.forEach(s -> notificationService.create(s.getUser().getId(),
+                    "\"" + product.getName() + "\" is back in stock! Grab it before it runs out."));
+            // Each customer asked to be told once
+            stockSubscriptionRepository.deleteAll(subscriptions);
         }
+        return product;
+    }
+
+    private static void validate(ProductDto dto) {
+        if (dto.getName() == null || dto.getName().isBlank()) throw new ValidationException("Product name is required");
+        if (dto.getPrice() == null || dto.getPrice() < 1) throw new ValidationException("Price must be at least ₹1");
+        if (dto.getStockQuantity() != null && dto.getStockQuantity() < 0) throw new ValidationException("Stock cannot be negative");
+        if (dto.getCategoryId() == null) throw new ValidationException("Category is required");
     }
 
     public List<Map<String, Object>> addProductImage(Long productId, MultipartFile file) throws IOException {

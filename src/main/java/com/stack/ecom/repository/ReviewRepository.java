@@ -10,6 +10,8 @@ import java.util.List;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review,Long> {
 
+    boolean existsByUserIdAndProductId(Long userId, Long productId);
+
     List<Review> findAllByProductId(Long productId);
 
     @Query("SELECT r.product.id, AVG(r.rating) FROM Review r GROUP BY r.product.id")

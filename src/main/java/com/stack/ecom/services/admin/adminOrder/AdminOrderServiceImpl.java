@@ -10,6 +10,10 @@ import com.stack.ecom.enums.OrderStatus;
 import com.stack.ecom.repository.OrderRepository;
 import com.stack.ecom.services.email.EmailService;
 import com.stack.ecom.services.notification.NotificationService;
+import com.stack.ecom.exceptions.ValidationException;
+import com.stack.ecom.services.checkout.RefundService;
+import com.stack.ecom.services.checkout.StockService;
+import org.springframework.transaction.annotation.Transactional;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -28,9 +32,13 @@ public class AdminOrderServiceImpl implements AdminOrderService{
     private final OrderRepository orderRepository;
     private final NotificationService notificationService;
     private final EmailService emailService;
+    private final StockService stockService;
+    private final RefundService refundService;
 
     public AdminOrderServiceImpl(OrderRepository orderRepository, NotificationService notificationService,
-                                 EmailService emailService) {
+                                 EmailService emailService, StockService stockService, RefundService refundService) {
+        this.stockService = stockService;
+        this.refundService = refundService;
         this.orderRepository = orderRepository;
         this.notificationService = notificationService;
         this.emailService = emailService;
@@ -43,41 +51,41 @@ public class AdminOrderServiceImpl implements AdminOrderService{
         return orderList.stream().map(Order::getOrderDto).collect(Collectors.toList());
     }
 
-    public OrderDto changeOrderStatus(Long orderId, String status){
-        Optional<Order> optionalOrder = orderRepository.findById(orderId);
-        if (optionalOrder.isPresent()){
-            Order order = optionalOrder.get();
-            if (Objects.equals(status, "Shipped")){
-                order.setOrderStatus(OrderStatus.SHIPPED);
-                notificationService.create(order.getUser().getId(),
-                    "Your order #" + orderId + " has been shipped!");
-                emailService.sendShippingNotification(
-                    order.getUser().getEmail(), order.getUser().getName(), order);
-            } else if (Objects.equals(status, "Delivered")) {
-                order.setOrderStatus(OrderStatus.DELIVERED);
-                notificationService.create(order.getUser().getId(),
-                    "Your order #" + orderId + " has been delivered. Enjoy!");
-            }
-            return orderRepository.save(order).getOrderDto();
+    @Transactional
+    public OrderDto changeOrderStatus(Long orderId, String status) {
+        Order order = orderRepository.lockById(orderId).orElseThrow(() -> new ValidationException("Order not found"));
+        Long userId = order.getUser().getId();
+        if ("Shipped".equalsIgnoreCase(status) && order.getOrderStatus() == OrderStatus.PLACED) {
+            order.setOrderStatus(OrderStatus.SHIPPED);
+            notificationService.create(userId, "Your order #" + orderId + " has been shipped!");
+            emailService.sendShippingNotification(order.getUser().getEmail(), order.getUser().getName(), order);
+        } else if ("Delivered".equalsIgnoreCase(status) && order.getOrderStatus() == OrderStatus.SHIPPED) {
+            order.setOrderStatus(OrderStatus.DELIVERED);
+            notificationService.create(userId, "Your order #" + orderId + " has been delivered. Enjoy!");
+        } else {
+            throw new ValidationException("An order that is " + order.getOrderStatus() + " cannot be marked as " + status);
         }
-        return null;
+        return order.getOrderDto();
     }
 
+    @Transactional
     public OrderDto processReturn(Long orderId, String action) {
-        Optional<Order> optionalOrder = orderRepository.findById(orderId);
-        if (optionalOrder.isEmpty()) return null;
-        Order order = optionalOrder.get();
-        if (order.getOrderStatus() != OrderStatus.RETURN_REQUESTED) return null;
+        Order order = orderRepository.lockById(orderId).orElseThrow(() -> new ValidationException("Order not found"));
+        if (order.getOrderStatus() != OrderStatus.RETURN_REQUESTED) throw new ValidationException("No return was requested for this order");
         Long userId = order.getUser().getId();
         if ("approve".equalsIgnoreCase(action)) {
             order.setOrderStatus(OrderStatus.RETURNED);
+            stockService.release(order);
+            refundService.refundOrder(order, "Return approved");
             notificationService.create(userId, "Your return request for order #" + orderId + " has been approved.");
         } else if ("reject".equalsIgnoreCase(action)) {
             order.setOrderStatus(OrderStatus.DELIVERED);
             order.setReturnReason(null);
             notificationService.create(userId, "Your return request for order #" + orderId + " was rejected.");
+        } else {
+            throw new ValidationException("Action must be approve or reject");
         }
-        return orderRepository.save(order).getOrderDto();
+        return order.getOrderDto();
     }
 
     public AnalyticsResponse calculateAnalytics(){
@@ -127,6 +135,7 @@ public class AdminOrderServiceImpl implements AdminOrderService{
 
     @Override
     public SalesChartResponse getSalesChart(int fromYear, int toYear) {
+        if (fromYear > toYear || toYear - fromYear > 20) throw new ValidationException("Choose a range of up to 20 years");
         LocalDate today = LocalDate.now();
         List<String> labels = new ArrayList<>();
         List<Long> amounts = new ArrayList<>();
@@ -157,6 +166,8 @@ public class AdminOrderServiceImpl implements AdminOrderService{
 
     @Override
     public byte[] generateSalesReport(String type, int year, Integer month, Integer quarter) {
+        if ("MONTHLY".equalsIgnoreCase(type) && (month == null || month < 1 || month > 12)) throw new ValidationException("Month must be 1 to 12");
+        if ("QUARTERLY".equalsIgnoreCase(type) && (quarter == null || quarter < 1 || quarter > 4)) throw new ValidationException("Quarter must be 1 to 4");
         Date[] range = resolveDateRange(type, year, month, quarter);
         List<Order> orders = orderRepository.findByDateRangeAndStatusesWithItems(
                 range[0], range[1],

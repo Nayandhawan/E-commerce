@@ -1,73 +1,57 @@
 package com.stack.ecom.controller;
 
-import com.razorpay.Order;
-import com.razorpay.RazorpayClient;
-import com.razorpay.RazorpayException;
-import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Value;
+import com.stack.ecom.dto.PaymentOrderDto;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stack.ecom.dto.DeliveryDto;
+import com.stack.ecom.services.checkout.CheckoutService;
+import com.stack.ecom.services.checkout.PaymentConfirmation;
+import com.stack.ecom.services.payment.PaymentGateway;
+import jakarta.validation.Valid;
+import java.io.IOException;
+import com.stack.ecom.utils.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.HexFormat;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payment")
 public class PaymentController {
 
-    @Value("${razorpay.key.id}")
-    private String keyId;
+    private final CheckoutService checkoutService;
+    private final PaymentConfirmation confirmation;
+    private final PaymentGateway gateway;
+    private final ObjectMapper json;
+    private final SecurityUtils securityUtils;
 
-    @Value("${razorpay.key.secret}")
-    private String keySecret;
-
-    @PostMapping("/create-order")
-    public ResponseEntity<?> createOrder(@RequestBody Map<String, Object> body) {
-        try {
-            long amount = Long.parseLong(body.get("amount").toString());
-            RazorpayClient client = new RazorpayClient(keyId, keySecret);
-            JSONObject options = new JSONObject();
-            options.put("amount", amount * 100); // paise
-            options.put("currency", "INR");
-            options.put("receipt", "order_" + System.currentTimeMillis());
-            Order order = client.orders.create(options);
-            Map<String, Object> response = new HashMap<>();
-            response.put("razorpayOrderId", order.get("id"));
-            response.put("amount", amount);
-            response.put("currency", "INR");
-            response.put("keyId", keyId);
-            return ResponseEntity.ok(response);
-        } catch (RazorpayException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Could not create payment order: " + e.getMessage()));
-        }
+    public PaymentController(CheckoutService checkoutService, PaymentConfirmation confirmation, PaymentGateway gateway,
+                             ObjectMapper json, SecurityUtils securityUtils) {
+        this.checkoutService = checkoutService;
+        this.confirmation = confirmation;
+        this.gateway = gateway;
+        this.json = json;
+        this.securityUtils = securityUtils;
     }
 
-    @PostMapping("/verify")
-    public ResponseEntity<?> verifyPayment(@RequestBody Map<String, String> body) {
-        String razorpayOrderId  = body.get("razorpayOrderId");
-        String razorpayPaymentId = body.get("razorpayPaymentId");
-        String razorpaySignature = body.get("razorpaySignature");
+    /** The amount comes from the caller's stored cart, never from the request. */
+    @PostMapping("/create-order")
+    public ResponseEntity<PaymentOrderDto> createOrder(@Valid @RequestBody DeliveryDto delivery) {
+        return ResponseEntity.ok(checkoutService.startPayment(securityUtils.getCurrentUserId(), delivery));
+    }
 
-        try {
-            String payload = razorpayOrderId + "|" + razorpayPaymentId;
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(keySecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] hash = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-            String computed = HexFormat.of().formatHex(hash);
-            if (computed.equals(razorpaySignature)) {
-                return ResponseEntity.ok(Map.of("verified", true));
-            } else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("verified", false, "error", "Signature mismatch"));
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("verified", false, "error", e.getMessage()));
+    /**
+     * Razorpay calls this when money is captured, so an order is placed even if the customer
+     * closes the browser right after paying. The signature covers the raw bytes of the body.
+     */
+    @PostMapping("/webhook")
+    public ResponseEntity<Void> webhook(@RequestBody byte[] body,
+                                        @RequestHeader(value = "X-Razorpay-Signature", required = false) String signature) throws IOException {
+        if (!gateway.isWebhookValid(body, signature)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        JsonNode event = json.readTree(body);
+        if ("payment.captured".equals(event.path("event").asText())) {
+            JsonNode payment = event.at("/payload/payment/entity");
+            confirmation.fromWebhook(payment.path("order_id").asText(), payment.path("id").asText());
         }
+        return ResponseEntity.ok().build();
     }
 }

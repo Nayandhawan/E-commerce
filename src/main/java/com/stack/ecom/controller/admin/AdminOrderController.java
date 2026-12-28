@@ -27,7 +27,7 @@ public class AdminOrderController {
         return ResponseEntity.ok(adminOrderService.getAllPlacedOrders());
     }
 
-    @GetMapping("/orders/{orderId}/{status}")
+    @PatchMapping("/orders/{orderId}/{status}")
     public ResponseEntity<?> changeOrderStatus(@PathVariable Long orderId, @PathVariable String status){
         OrderDto orderDto = adminOrderService.changeOrderStatus(orderId,status);
         if (orderDto == null){

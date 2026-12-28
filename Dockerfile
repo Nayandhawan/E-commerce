@@ -1,3 +1,11 @@
+# ─── Stage 0: Angular front end ─────────────────────────────────────────────
+FROM node:20-alpine AS ui
+WORKDIR /ui
+COPY EcomUI/package.json EcomUI/package-lock.json ./
+RUN npm ci
+COPY EcomUI ./
+RUN npm run build -- --configuration production --output-path /ui-dist
+
 # ─── Stage 1: Build ──────────────────────────────────────────────────────────
 FROM eclipse-temurin:17-jdk-alpine AS builder
 WORKDIR /app
@@ -8,6 +16,8 @@ COPY .mvn .mvn
 RUN ./mvnw dependency:go-offline -q
 
 COPY src ./src
+RUN rm -rf src/main/resources/static
+COPY --from=ui /ui-dist src/main/resources/static
 RUN ./mvnw package -DskipTests -q
 
 # ─── Stage 2: Runtime ────────────────────────────────────────────────────────

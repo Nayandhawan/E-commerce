@@ -24,6 +24,10 @@ public class CartItemsDto {
     private Long userId;
 
     private Long categoryId;
+    private String variantLabel;
+
+    public String getVariantLabel() { return variantLabel; }
+    public void setVariantLabel(String variantLabel) { this.variantLabel = variantLabel; }
 
     public Long getId() {
         return id;

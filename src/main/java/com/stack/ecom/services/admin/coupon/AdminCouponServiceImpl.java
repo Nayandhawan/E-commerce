@@ -49,6 +49,9 @@ public class AdminCouponServiceImpl implements AdminCouponService {
     public CouponDto updateCoupon(Long id, CouponDto dto) {
         Coupon existing = couponRepository.findById(id)
                 .orElseThrow(() -> new ValidationException("Coupon not found"));
+        if (!existing.getCode().equals(dto.getCode()) && couponRepository.existsByCode(dto.getCode())) {
+            throw new ValidationException("Coupon Code Already Exist.");
+        }
         toEntity(dto, existing);
         return toDto(couponRepository.save(existing));
     }
@@ -63,6 +66,9 @@ public class AdminCouponServiceImpl implements AdminCouponService {
     }
 
     private Coupon toEntity(CouponDto dto, Coupon coupon) {
+        if (dto.getCode() == null || dto.getCode().isBlank()) throw new ValidationException("Coupon code is required");
+        if (dto.getDiscount() == null || dto.getDiscount() < 1 || dto.getDiscount() > 99) throw new ValidationException("Discount must be between 1 and 99 percent");
+        if (dto.getMaxDiscount() != null && dto.getMaxDiscount() < 1) throw new ValidationException("Maximum discount must be at least ₹1");
         coupon.setName(dto.getName());
         coupon.setCode(dto.getCode());
         coupon.setDiscount(dto.getDiscount());

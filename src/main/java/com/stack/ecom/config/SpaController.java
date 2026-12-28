@@ -16,7 +16,7 @@ public class SpaController {
         "/signup",
         "/admin/**",
         "/customer/**",
-        "/track-order/**"
+        "/order"
     })
     public String spa() {
         return "forward:/index.html";

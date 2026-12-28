@@ -103,6 +103,7 @@ public class CustomerProductController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/products/{productId}/notify/{userId}")
     public ResponseEntity<Void> unsubscribe(@PathVariable Long productId, @PathVariable Long userId) {
         if (!securityUtils.isCurrentUser(userId)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

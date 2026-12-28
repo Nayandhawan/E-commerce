@@ -41,7 +41,7 @@ public class AdminCustomerController {
                     OrderStatus.RETURN_REQUESTED, OrderStatus.RETURNED)
         );
         long totalSpent = orders.stream()
-            .filter(o -> o.getAmount() != null)
+            .filter(o -> o.getAmount() != null && o.getOrderStatus() != OrderStatus.RETURNED)
             .mapToLong(com.stack.ecom.entity.Order::getAmount)
             .sum();
         return new CustomerSummaryDto(

@@ -6,7 +6,6 @@ import com.stack.ecom.dto.PlaceOrderDto;
 import com.stack.ecom.entity.Category;
 import com.stack.ecom.entity.Coupon;
 import com.stack.ecom.entity.Product;
-import com.stack.ecom.exceptions.ValidationException;
 import com.stack.ecom.repository.CouponRepository;
 import com.stack.ecom.services.customer.cart.CartService;
 import com.stack.ecom.utils.SecurityUtils;
@@ -26,8 +25,11 @@ public class CartController {
     private final CartService cartService;
     private final CouponRepository couponRepository;
     private final SecurityUtils securityUtils;
+    private final com.stack.ecom.services.checkout.PaymentConfirmation confirmation;
 
-    public CartController(CartService cartService, CouponRepository couponRepository, SecurityUtils securityUtils) {
+    public CartController(CartService cartService, CouponRepository couponRepository, SecurityUtils securityUtils,
+                          com.stack.ecom.services.checkout.PaymentConfirmation confirmation) {
+        this.confirmation = confirmation;
         this.cartService = cartService;
         this.couponRepository = couponRepository;
         this.securityUtils = securityUtils;
@@ -72,12 +74,7 @@ public class CartController {
     @PostMapping("/cart/{userId}/coupon")
     public ResponseEntity<?> applyCoupon(@PathVariable Long userId, @RequestParam String code) {
         if (!securityUtils.isCurrentUser(userId)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        try {
-            OrderDto orderDto = cartService.applyCoupon(userId, code);
-            return ResponseEntity.ok(orderDto);
-        } catch (ValidationException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
-        }
+        return ResponseEntity.ok(cartService.applyCoupon(userId, code));
     }
 
     @DeleteMapping("/cart/coupon")
@@ -100,7 +97,9 @@ public class CartController {
 
     @PostMapping("/cart/place-order")
     public ResponseEntity<?> placeOrder(@RequestBody PlaceOrderDto placeOrderDto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(cartService.placeOrder(placeOrderDto));
+        OrderDto order = confirmation.fromBrowser(securityUtils.getCurrentUserId(), placeOrderDto.razorpayOrderId(),
+                placeOrderDto.razorpayPaymentId(), placeOrderDto.razorpaySignature());
+        return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 
     @GetMapping("/cart/{userId}/orders")

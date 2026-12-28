@@ -1,6 +1,7 @@
 package com.stack.ecom.controller.customer;
 
 
+import com.stack.ecom.utils.SecurityUtils;
 import com.stack.ecom.dto.WishlistDto;
 import com.stack.ecom.services.customer.wishlist.WishlistService;
 import lombok.RequiredArgsConstructor;
@@ -15,13 +16,16 @@ import java.util.List;
 public class WishlistController {
 
     private final WishlistService wishlistService;
+    private final SecurityUtils securityUtils;
 
-    public WishlistController(WishlistService wishlistService){
+    public WishlistController(WishlistService wishlistService, SecurityUtils securityUtils) {
+        this.securityUtils = securityUtils;
         this.wishlistService = wishlistService;
     }
 
     @PostMapping("/wishlist/{userId}/{productId}")
     public ResponseEntity<?> addProductToWishlist(@PathVariable Long userId, @PathVariable Long productId){
+        if (!securityUtils.isCurrentUser(userId)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         WishlistDto wishlistDto = new WishlistDto();
         wishlistDto.setUserId(userId);
         wishlistDto.setProductId(productId);
@@ -36,12 +40,14 @@ public class WishlistController {
 
     @DeleteMapping("/wishlist/{userId}/{productId}")
     public ResponseEntity<?> removeFromWishlist(@PathVariable Long userId, @PathVariable Long productId){
+        if (!securityUtils.isCurrentUser(userId)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         wishlistService.removeFromWishlist(userId, productId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/wishlist/{userId}")
     public ResponseEntity<List<WishlistDto>> getWishlistByUserId(@PathVariable Long userId){
+        if (!securityUtils.isCurrentUser(userId)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         return ResponseEntity.ok(wishlistService.getWishlistByUserId(userId));
     }
 }

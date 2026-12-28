@@ -8,6 +8,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate // so editing a name cannot overwrite stock sold at the same moment
 @Data
 @Table(name = "product", indexes = {
     @Index(name = "idx_product_name", columnList = "name"),

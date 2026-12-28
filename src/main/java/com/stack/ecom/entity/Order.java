@@ -184,6 +184,16 @@ public class Order {
         this.cartItems = cartItems;
     }
 
+    public static Order emptyCartFor(User user) {
+        Order cart = new Order();
+        cart.setUser(user);
+        cart.setOrderStatus(OrderStatus.PENDING);
+        cart.setAmount(0L);
+        cart.setTotalAmount(0L);
+        cart.setDiscount(0L);
+        return cart;
+    }
+
     public OrderDto getOrderDto(){
         OrderDto orderDto = new OrderDto();
         orderDto.setId(id);
@@ -191,6 +201,8 @@ public class Order {
         orderDto.setAddress(address);
         orderDto.setTrackingId(trackingId);
         orderDto.setAmount(amount);
+        orderDto.setTotalAmount(totalAmount);
+        orderDto.setDiscount(discount);
         orderDto.setDate(date);
         orderDto.setOrderStatus(orderStatus);
         orderDto.setReturnReason(returnReason);

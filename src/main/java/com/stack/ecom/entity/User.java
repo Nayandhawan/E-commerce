@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Entity
 @Data
-@Table(name = "users", indexes = {
+@Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"), indexes = {
     @Index(name = "idx_user_email", columnList = "email"),
     @Index(name = "idx_user_role", columnList = "role")
 })
@@ -35,6 +35,13 @@ public class User {
     private String state;
     private String zipCode;
     private String country;
+
+    /** Tokens issued before this moment are refused. Set when the password is reset. */
+    @Temporal(TemporalType.TIMESTAMP)
+    private java.util.Date tokensValidFrom;
+
+    public java.util.Date getTokensValidFrom() { return tokensValidFrom; }
+    public void setTokensValidFrom(java.util.Date tokensValidFrom) { this.tokensValidFrom = tokensValidFrom; }
     public Long getId() {
         return id;
     }

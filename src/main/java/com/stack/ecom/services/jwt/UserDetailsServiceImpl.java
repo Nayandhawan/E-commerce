@@ -27,7 +27,17 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         {
             throw new UsernameNotFoundException("Username not found",null);
         }
-        User user = optionalUser.get();
+        return toUserDetails(optionalUser.get());
+    }
+
+    /** Empty if the user is gone or has reset their password since the token was issued. */
+    public Optional<UserDetails> loadForToken(Long userId, java.util.Date issuedAt) {
+        return userRepository.findById(userId)
+                .filter(u -> u.getTokensValidFrom() == null || !issuedAt.before(u.getTokensValidFrom()))
+                .map(this::toUserDetails);
+    }
+
+    private UserDetails toUserDetails(User user) {
 
         // Convert UserRole to GrantedAuthority
         /*Spring Security Standard: The GrantedAuthority interface is used throughout Spring Security to represent roles and authorities.

@@ -1,0 +1,12 @@
+package com.stack.ecom.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/** Sent as a body, because passwords in a URL end up in server logs. */
+public record PasswordResetRequest(
+        @NotBlank(message = "Email is required") String email,
+        @NotBlank(message = "OTP is required") String otp,
+        @NotBlank(message = "Password is required")
+        @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters") String newPassword) {
+}
