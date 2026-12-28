@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -293,7 +294,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.store.dispatch(loadCart());
       },
       error: (err: any) => {
-        const detail = err.status === 409 ? `${name} is already in your cart.` : 'Could not add to cart. Please try again.';
+        const detail = err.status === 409 ? `${name} is already in your cart.` : errorMessage(err, 'Could not add to cart. Please try again.');
         this.messageService.add({ severity: err.status === 409 ? 'warn' : 'error', summary: err.status === 409 ? 'Already in Cart' : 'Error', detail, life: 3000 });
       }
     });

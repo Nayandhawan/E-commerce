@@ -1,3 +1,4 @@
+import { logout } from './store/auth/auth.actions';
 import { Component, HostListener } from '@angular/core';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { UserStorageService } from './services/storage/user-storage.service';
@@ -93,8 +94,7 @@ export class AppComponent {
   logout() {
     this.mobileMenuOpen = false;
     this.notifService.stopPolling();
-    UserStorageService.signOut();
-    this.router.navigateByUrl('login');
+    this.store.dispatch(logout());
   }
 
   onMouseEnter(button: string) { this.buttonStates[button] = 'hovered'; }

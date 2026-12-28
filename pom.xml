@@ -9,10 +9,10 @@
 	</parent>
 	<groupId>com.stack</groupId>
 	<artifactId>ecom</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<packaging>jar</packaging> <!-- Added packaging type -->
 	<name>ecom</name>
-	<description>Demo project for Spring Boot</description>
+	<description>ShopKart, a full-stack online store</description>
 
 	<properties>
 		<java.version>17</java.version>
@@ -154,6 +154,7 @@
 	</dependencies>
 
 	<build>
+		<finalName>shopkart</finalName>
 		<!--resources>
 			<resource>
 				<directory>src/main/resources</directory>

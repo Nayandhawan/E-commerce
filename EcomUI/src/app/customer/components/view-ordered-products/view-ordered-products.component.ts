@@ -23,11 +23,10 @@ export class ViewOrderedProductsComponent implements OnInit {
 
   getOrderedProductsDetailsByOrderId() {
     this.customerService.getOrderedProducts(this.orderId).subscribe(res => {
-      this.totalAmount = res.amount;
-      this.orderedProductDetailsList = (res.cartItems ?? []).map((item: any) => ({
+      this.totalAmount = res.orderAmount;
+      this.orderedProductDetailsList = (res.productDtoList ?? []).map((item: any) => ({
         ...item,
-        name: item.productName,
-        processedImg: null   // CartItemsDto has no image; shown as placeholder
+        processedImg: item.imgUrl || (item.byteImg ? 'data:image/jpeg;base64,' + item.byteImg : null)
       }));
     });
   }

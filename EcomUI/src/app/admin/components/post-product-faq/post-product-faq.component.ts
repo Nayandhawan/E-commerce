@@ -31,8 +31,6 @@ export class PostProductFaqComponent {
   }
 
   postFAQ( ){
-    console.log(JSON.stringify("Product ID :"+this.productId));
-    console.log("FAQ FORM :" + this.FAQForm.value);
     this.adminService.postFAQ(this.productId, this.FAQForm.value).subscribe(res =>{
       if(res.id !=null){
         this.messageService.add({ severity: 'success', summary: 'Success', detail: "FAQ Posted SuccessFully", life: 5000 });

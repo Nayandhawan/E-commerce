@@ -1,3 +1,6 @@
+import { Store } from '@ngrx/store';
+import { loadCart } from '../../../store/cart/cart.actions';
+import { errorMessage } from '../../../services/error-message';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -26,6 +29,7 @@ export class PlaceOrderComponent implements OnInit {
     private messageService: MessageService,
     private customerService: CustomerService,
     private router: Router,
+    private store: Store,
   ) {}
 
   ngOnInit() {
@@ -102,16 +106,13 @@ export class PlaceOrderComponent implements OnInit {
     this.loading = true;
 
     const v = this.orderForm.value;
-    const address = `${v.street}, ${v.city}, ${v.state} - ${v.zipCode}, ${v.country}`.trim();
-    const orderDto = {
-      userId: UserStorageService.getUserId(),
-      address,
+    const delivery = {
       street: v.street, city: v.city, state: v.state, zipCode: v.zipCode, country: v.country,
       orderDescription: v.orderDescription,
     };
 
-    // Step 1: Create Razorpay order on backend
-    this.customerService.createPaymentOrder(this.amount).subscribe({
+    // Step 1: The backend prices the cart and creates the Razorpay order
+    this.customerService.createPaymentOrder(delivery).subscribe({
       next: (paymentOrder: any) => {
         this.loading = false;
         const options = {
@@ -122,34 +123,26 @@ export class PlaceOrderComponent implements OnInit {
           description: 'Order Payment',
           order_id: paymentOrder.razorpayOrderId,
           handler: (response: any) => {
-            // Step 2: Verify payment signature on backend
-            this.customerService.verifyPayment({
+            // Step 2: The backend verifies the payment and places the order in one call
+            this.loading = true;
+            this.customerService.placeOrder({
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             }).subscribe({
               next: () => {
-                // Step 3: Place the order
-                this.loading = true;
-                this.customerService.placeOrder(orderDto).subscribe({
-                  next: () => {
-                    this.loading = false;
-                    this.messageService.add({ severity: 'success', summary: 'Order Placed!', detail: 'Payment successful. Your order is confirmed.', life: 5000 });
-                    const userId = Number(UserStorageService.getUserId());
-                    this.customerService.updateUserProfile(userId, {
-                      street: v.street, city: v.city, state: v.state, zipCode: v.zipCode, country: v.country
-                    }).subscribe();
-                    this.orderPlaced.emit();
-                    this.router.navigateByUrl('/customer/my_orders');
-                  },
-                  error: () => {
-                    this.loading = false;
-                    this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Payment received but order placement failed. Contact support.', life: 6000 });
-                  }
-                });
+                this.loading = false;
+                this.messageService.add({ severity: 'success', summary: 'Order Placed!', detail: 'Payment successful. Your order is confirmed.', life: 5000 });
+                const userId = Number(UserStorageService.getUserId());
+                this.customerService.updateUserProfile(userId, {
+                  street: v.street, city: v.city, state: v.state, zipCode: v.zipCode, country: v.country
+                }).subscribe();
+                this.orderPlaced.emit();
+                this.router.navigateByUrl('/customer/my_orders');
               },
-              error: () => {
-                this.messageService.add({ severity: 'error', summary: 'Payment Failed', detail: 'Payment verification failed. Please try again.', life: 5000 });
+              error: (err: any) => {
+                this.loading = false;
+                this.messageService.add({ severity: 'error', summary: 'Order not placed', detail: errorMessage(err, `Contact support with payment ${response.razorpay_payment_id}.`), life: 15000 });
               }
             });
           },
@@ -166,9 +159,10 @@ export class PlaceOrderComponent implements OnInit {
         const rzp = new (window as any).Razorpay(options);
         rzp.open();
       },
-      error: () => {
+      error: (err: any) => {
         this.loading = false;
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not initiate payment. Please try again.', life: 4000 });
+        this.store.dispatch(loadCart()); // the server may have corrected prices
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not initiate payment. Please try again.'), life: 4000 });
       }
     });
   }

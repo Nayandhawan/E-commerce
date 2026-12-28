@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -161,7 +162,7 @@ export class ProfileComponent implements OnInit {
         }
         this.messageService.add({ severity: 'success', summary: 'Saved', detail: 'Profile updated successfully' });
       },
-      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update profile' })
+      error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Failed to update profile') })
     });
   }
 }

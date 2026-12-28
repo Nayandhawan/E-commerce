@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, OnInit } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { CustomerService } from '../../services/customer.service';
@@ -120,13 +121,13 @@ export class ViewProductDetailComponent implements OnInit {
       this.messageService.add({ severity: 'warn', summary: 'Select a variant', detail: 'Please choose a size or colour first.', life: 3000 });
       return;
     }
-    this.customerService.addToCart(this.productId).subscribe({
+    this.customerService.addToCart(this.productId, this.selectedVariant?.id).subscribe({
       next: () => this.messageService.add({ severity: 'success', summary: 'Added', detail: 'Product added to cart!', life: 3000 }),
       error: (err: any) => {
         if (err.status === 409) {
           this.messageService.add({ severity: 'warn', summary: 'Already in Cart', detail: 'This product is already in your cart.', life: 3000 });
         } else {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not add to cart. Please try again.', life: 3000 });
+          this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not add to cart. Please try again.'), life: 3000 });
         }
       }
     });

@@ -25,9 +25,12 @@ FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN mkdir uploads && chown appuser:appgroup uploads
 USER appuser
 
-COPY --from=builder /app/target/ecom-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=builder /app/target/shopkart.jar app.jar
+
+ENV UPLOAD_DIR=/app/uploads JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70
 
 EXPOSE 8080
 

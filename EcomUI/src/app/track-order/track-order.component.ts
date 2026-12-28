@@ -11,6 +11,7 @@ export class TrackOrderComponent {
 
   searchOrderForm: FormGroup;
   order: any;
+  notFound = false;
 
   constructor(private fb: FormBuilder,
     private authService: AuthService){}
@@ -23,10 +24,12 @@ export class TrackOrderComponent {
     }
 
     submitForm(){
-      this.authService.getOrderByTrackingId(this.searchOrderForm.get('trackingId').value).subscribe(res =>{
-        console.log(JSON.stringify(res));
-        this.order = res;
-      })
+      this.order = null;
+      this.notFound = false;
+      this.authService.getOrderByTrackingId(this.searchOrderForm.get('trackingId').value.trim()).subscribe({
+        next: res => this.order = res,
+        error: () => this.notFound = true
+      });
     }
 
 }

@@ -17,7 +17,7 @@
           <img [src]="item.processedImg" [alt]="item.productName" class="item-img" />
           <div class="item-info">
             <p class="item-name">
-              {{ item.productName }}
+              {{ item.productName }}<ng-container *ngIf="item.variantLabel"> ({{ item.variantLabel }})</ng-container>
               <span class="discount-badge" *ngIf="isProductDiscounted(item.productId, vm.order)">Coupon applied</span>
             </p>
             <div class="qty-row">

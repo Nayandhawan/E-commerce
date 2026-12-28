@@ -1,3 +1,4 @@
+import { errorMessage } from '../../services/error-message';
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { MessageService } from 'primeng/api';
@@ -45,7 +46,11 @@ export class CartEffects {
             this.messageService.add({ severity: 'success', summary: 'Cart', detail: 'Quantity increased', life: 2000 });
             return quantityChangeSuccess();
           }),
-          catchError(err => of(quantityChangeFailure({ error: err.message })))
+          catchError(err => {
+            const error = errorMessage(err, 'Could not change the quantity');
+            this.messageService.add({ severity: 'error', summary: 'Cart', detail: error, life: 4000 });
+            return of(quantityChangeFailure({ error }));
+          })
         )
       )
     )
@@ -60,7 +65,11 @@ export class CartEffects {
             this.messageService.add({ severity: 'info', summary: 'Cart', detail: 'Quantity decreased', life: 2000 });
             return quantityChangeSuccess();
           }),
-          catchError(err => of(quantityChangeFailure({ error: err.message })))
+          catchError(err => {
+            const error = errorMessage(err, 'Could not change the quantity');
+            this.messageService.add({ severity: 'error', summary: 'Cart', detail: error, life: 4000 });
+            return of(quantityChangeFailure({ error }));
+          })
         )
       )
     )
@@ -83,8 +92,8 @@ export class CartEffects {
             return applyCouponSuccess();
           }),
           catchError(err => {
-            this.messageService.add({ severity: 'error', summary: 'Invalid Coupon', detail: err.error ?? 'Failed to apply coupon', life: 4000 });
-            return of(applyCouponFailure({ error: err.error }));
+            this.messageService.add({ severity: 'error', summary: 'Invalid Coupon', detail: errorMessage(err, 'Failed to apply coupon'), life: 4000 });
+            return of(applyCouponFailure({ error: errorMessage(err, 'Failed to apply coupon') }));
           })
         )
       )
@@ -107,7 +116,11 @@ export class CartEffects {
             this.messageService.add({ severity: 'info', summary: 'Coupon Removed', detail: 'Coupon has been removed', life: 3000 });
             return removeCouponSuccess();
           }),
-          catchError(err => of(removeCouponFailure({ error: err.message })))
+          catchError(err => {
+            const error = errorMessage(err, 'Could not remove the coupon');
+            this.messageService.add({ severity: 'error', summary: 'Cart', detail: error, life: 4000 });
+            return of(removeCouponFailure({ error }));
+          })
         )
       )
     )
@@ -129,7 +142,11 @@ export class CartEffects {
             this.messageService.add({ severity: 'success', summary: 'Cart', detail: 'Item removed', life: 2000 });
             return removeFromCartSuccess();
           }),
-          catchError(err => of(removeFromCartFailure({ error: err.message })))
+          catchError(err => {
+            const error = errorMessage(err, 'Could not remove the item');
+            this.messageService.add({ severity: 'error', summary: 'Cart', detail: error, life: 4000 });
+            return of(removeFromCartFailure({ error }));
+          })
         )
       )
     )

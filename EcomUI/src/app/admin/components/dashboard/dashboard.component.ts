@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, OnInit } from '@angular/core';
 import { AdminService } from '../../service/admin.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -83,13 +84,12 @@ export class DashboardComponent implements OnInit {
   }
 
   deleteProduct(productId: number) {
-    this.adminService.deleteProduct(productId).subscribe(res => {
-      if (res == null) {
-        this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Product removed', life: 3000 });
+    this.adminService.deleteProduct(productId).subscribe({
+      next: () => {
+        this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Product deleted successfully', life: 3000 });
         this.getAllProducts();
-      } else {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: res.message, life: 3000 });
-      }
+      },
+      error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not delete the product'), life: 6000 })
     });
   }
 

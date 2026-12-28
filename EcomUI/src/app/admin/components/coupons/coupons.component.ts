@@ -49,7 +49,7 @@ export class CouponsComponent implements OnDestroy {
     this.couponForm = this.fb.group({
       name:                  [null, [Validators.required]],
       code:                  [null, [Validators.required]],
-      discount:              [null, [Validators.required, Validators.min(1), Validators.max(100)]],
+      discount:              [null, [Validators.required, Validators.min(1), Validators.max(99)]],
       expirationDate:        [null, [Validators.required]],
       couponType:            ['PERCENTAGE'],
       maxDiscount:           [null],

@@ -23,8 +23,8 @@ export class CustomerService {
     });
   }
 
-  addToCart(productId: any): Observable<any> {
-    return this.http.post(environment.apiUrl + `api/customer/cart`, { productId }, {
+  addToCart(productId: any, variantId?: number): Observable<any> {
+    return this.http.post(environment.apiUrl + `api/customer/cart`, { productId, variantId }, {
       headers: this.createAuthorizationHeader(),
     });
   }
@@ -44,7 +44,6 @@ export class CustomerService {
   }
 
   placeOrder(orderDto: any): Observable<any> {
-    orderDto.userId = UserStorageService.getUserId();
     return this.http.post(environment.apiUrl + `api/customer/cart/place-order`, orderDto, {
       headers: this.createAuthorizationHeader(),
     });
@@ -62,15 +61,9 @@ export class CustomerService {
     });
   }
 
-  createPaymentOrder(amount: number): Observable<any> {
-    const userId = UserStorageService.getUserId();
-    return this.http.post(environment.apiUrl + `api/payment/create-order`, { amount, userId }, {
-      headers: this.createAuthorizationHeader(),
-    });
-  }
-
-  verifyPayment(verifyDto: any): Observable<any> {
-    return this.http.post(environment.apiUrl + `api/payment/verify`, verifyDto, {
+  /** The server works out the amount from the stored cart. */
+  createPaymentOrder(delivery: any): Observable<any> {
+    return this.http.post(environment.apiUrl + `api/payment/create-order`, delivery, {
       headers: this.createAuthorizationHeader(),
     });
   }

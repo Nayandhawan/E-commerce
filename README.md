@@ -1,230 +1,150 @@
-# ShopKart — E-Commerce Platform
+<div align="center">
 
-A full-stack e-commerce platform built with **Spring Boot 3.3** and **Angular 18 + PrimeNG**, inspired by Flipkart's UI. Supports product browsing, cart, wishlist, orders, targeted coupons, and an admin dashboard.
+# 🛒 ShopKart
 
----
+**A full-stack online store with real payment, refund and stock handling.**
 
-## Current Architecture
+[![CI](https://github.com/Nayandhawan/E-commerce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nayandhawan/E-commerce/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Nayandhawan/E-commerce)](https://github.com/Nayandhawan/E-commerce/releases/latest)
+![Java 17](https://img.shields.io/badge/Java-17-e76f00)
+![Spring Boot 3.3](https://img.shields.io/badge/Spring_Boot-3.3-6db33f)
+![Angular 18](https://img.shields.io/badge/Angular-18-dd0031)
+![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1)
+[![MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-The app is a **monolith** serving the Angular SPA as static files. The target is microservices with Kafka/Redis/Eureka — that work is tracked under the `website-enhancement` branch.
+[Quick start](#-quick-start) · [How payment works](#-how-payment-works) · [Architecture](docs/ARCHITECTURE.md) · [Deploy](docs/DEPLOYMENT.md) · [Changelog](CHANGELOG.md)
 
-```
-  ┌──────────────────────────────────────┐
-  │         Browser (Angular 18)         │
-  │  NgRx Store │ PrimeNG │ Lucide Icons │
-  └────────────────────┬─────────────────┘
-                       │ HTTP/JWT
-  ┌────────────────────▼─────────────────┐
-  │       Spring Boot 3.3.2  :8080       │
-  │  Spring Security (JWT)               │
-  │  Spring Data JPA (Hibernate)         │
-  │                                      │
-  │  Controllers                         │
-  │   ├── /api/auth          (public)    │
-  │   ├── /api/customer/**   (CUSTOMER)  │
-  │   └── /api/admin/**      (ADMIN)     │
-  └────────────────────┬─────────────────┘
-                       │
-  ┌────────────────────▼─────────────────┐
-  │            MySQL 8.0                 │
-  │  users · products · orders           │
-  │  cart_items · coupons · category     │
-  │  coupon_categories · coupon_products │
-  │  wishlist · reviews · notifications  │
-  └──────────────────────────────────────┘
-```
+<img src="docs/screenshots/store.png" alt="ShopKart store front with categories, deals and products" width="850">
 
----
+</div>
 
-## Tech Stack
+## ✨ What it does
 
-| Layer | Technology |
+| Customers | Admins |
 |---|---|
-| Frontend | Angular 18, PrimeNG 17, Lucide Icons, NgRx |
-| Backend | Spring Boot 3.3.2, Spring Security, Spring Data JPA |
-| Auth | JWT (HMAC-SHA256, extracted server-side from `SecurityContext`) |
-| Database | MySQL 8.0 |
-| ORM | Hibernate 6 (`ddl-auto=update`) |
+| Search, filter, sort and compare products | Manage products, photos, sizes, colours and stock |
+| Cart, wishlist and saved addresses | Create coupons for chosen products or categories |
+| Coupons with minimum spend and capped discounts | Ship and deliver orders, approve or reject returns |
+| Pay with Razorpay, track orders, download invoices | See sales charts and export Excel reports |
+| Cancel or return, with an automatic refund | View customers and what they have spent |
+| Review delivered products, get back-in-stock alerts | Answer common product questions |
 
----
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/cart.png" alt="Cart with a coupon applied"><p align="center">Cart and coupons</p></td>
+<td width="50%"><img src="docs/screenshots/checkout.png" alt="Checkout form"><p align="center">Checkout</p></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/orders.png" alt="Order history with delivery progress"><p align="center">Order history</p></td>
+<td><img src="docs/screenshots/admin-analytics.png" alt="Admin sales analytics"><p align="center">Admin analytics</p></td>
+</tr>
+</table>
 
-## Database Schema (key tables)
+## 🚀 Quick start
 
-| Table | Purpose |
-|---|---|
-| `users` | Customers and admins |
-| `category` | Product categories |
-| `product` | Product catalog with image paths |
-| `orders` | Cart (PENDING) and placed orders |
-| `cart_items` | Line items linked to an order |
-| `coupons` | Discount coupons with type and targeting |
-| `coupon_categories` | Join: which categories a coupon targets |
-| `coupon_products` | Join: which specific products a coupon targets |
-| `wishlist` | User wishlist items |
-| `reviews` | Product reviews |
-| `notifications` | Per-user notification feed |
+You need [Docker](https://docs.docker.com/get-docker/).
 
----
-
-## Features
-
-### Customer
-- Browse products — hover zoom, slide-up Add to Cart
-- Search products by name; filter by category icon nav
-- Product detail page with images, related products, reviews, Q&A
-- Wishlist with heart toggle (add/remove)
-- Cart with quantity controls (+ / −)
-- **Targeted coupons** — coupon chips show **green** when at least one eligible product is in cart, **red** when none; applied discount highlights the eligible items
-- Coupon types: **Flat %** and **Upto % (capped at a max amount)**
-- Coupon discount calculated on eligible items' subtotal only, not the whole cart
-- Place orders, address selection, order history, cancel and return requests
-- Payment integration (Razorpay)
-- Stock-back subscription notifications
-
-### Admin
-- Add / update / delete products with image upload
-- Manage categories
-- Add product FAQs
-- View and manage all orders, change order status
-- **Create targeted coupons** — choose coupon type (Flat % / Upto % capped), set max discount, min order amount, target specific categories and/or products via multi-select dropdowns
-- View customers
-
----
-
-## Coupon System
-
-### Types
-
-| Type | Behaviour |
-|---|---|
-| `PERCENTAGE` | Flat `X%` off the eligible items' subtotal |
-| `CAPPED_PERCENTAGE` | Up to `X%` off, but capped at `maxDiscount` (₹) |
-
-### Targeting
-
-When creating a coupon the admin can optionally select:
-- **Applicable Categories** — coupon applies to items in those categories
-- **Applicable Products** — coupon applies to those specific products
-
-If both lists are empty the coupon is universal (all items eligible).  
-If both are set, OR logic applies: an item is eligible if it matches either list.
-
-A `minOrderAmount` can also be set — the eligible subtotal must meet this threshold.
-
-### Cart UI
-
-Available coupon chips are coloured at render time:
-- **Green border** — at least one cart item is eligible
-- **Red border** — no eligible items; chip is non-clickable
-- Each eligible item shows a small green "Coupon applied" badge
-
----
-
-## Security
-
-- `userId` is **never trusted from the request body** for cart operations — it is always read from the JWT via `SecurityUtils.getCurrentUserId()`
-- Path-param `userId` endpoints (get cart, place order, cancel, etc.) verify `securityUtils.isCurrentUser(userId)` before serving data
-
----
-
-## Getting Started (local dev)
-
-### Prerequisites
-- Java 17+
-- Node.js 18+
-- MySQL 8.0
-
-### Backend
 ```bash
-# Set env vars or fill application.properties
-./mvnw spring-boot:run
-# Runs on :8080
+git clone https://github.com/Nayandhawan/E-commerce.git
+cd E-commerce
+cp .env.example .env      # then set DB_PASSWORD, JWT_SECRET and ADMIN_PASSWORD
+docker compose up --build
 ```
 
-### Frontend
+Open <http://localhost:8080>. To add 48 demo products, run this in a second terminal:
+
 ```bash
-cd EcomUI
-npm install
-ng serve
-# Runs on :4200; proxies /api to :8080
+ADMIN_PASSWORD=<yours> python3 scripts/seed_demo.py
 ```
 
-### Database setup
-```sql
-CREATE DATABASE ecom;
--- Hibernate auto-creates tables on first boot (ddl-auto=update)
+Log in as `admin@test.com` to manage the shop, or register to buy something. Paying needs free [Razorpay test keys](https://razorpay.com/docs/payments/dashboard/account-settings/api-keys/) in `.env`.
 
--- One-time fix if upgrading from older schema:
-CREATE INDEX idx_cart_order ON cart_items (order_id);
-ALTER TABLE cart_items DROP INDEX UKshvxaq4vg05f3q75fnnel0klb;
+<details>
+<summary><b>Run it without Docker</b></summary>
+
+You need Java 17+, Node 20 and MySQL 8.
+
+```bash
+mysql -uroot -p -e "CREATE DATABASE ecom"
+cp .env.example .env      # then fill it in
+./start.sh                # builds the front end and starts everything on :8080
 ```
 
-### Default Admin Account
-```
-Email:    admin@test.com
-Password: the ADMIN_PASSWORD environment variable (no admin is created if it is unset)
-```
+`start.sh` stops whatever is already using port 8080. For live reload, keep it running and start `npm start` in `EcomUI`, which serves the front end on <http://localhost:4200>.
 
----
+</details>
 
-## Project Structure
+## 💳 How payment works
 
-```
-E-commerce/
-├── EcomUI/                        # Angular 18 frontend
-│   └── src/app/
-│       ├── admin/                 # Admin module (products, orders, coupons, customers)
-│       ├── customer/              # Customer module (dashboard, cart, orders, wishlist)
-│       ├── store/                 # NgRx store (cart, wishlist, auth)
-│       ├── login/ signup/
-│       └── PrimeNGModule.ts       # Central PrimeNG + Lucide imports
-└── src/main/java/com/stack/ecom/
-    ├── controller/
-    │   ├── admin/                 # Admin REST controllers
-    │   └── customer/              # Customer REST controllers
-    ├── services/
-    │   ├── admin/                 # Coupon, product, order, analytics services
-    │   └── customer/              # Cart, wishlist, review services
-    ├── entity/                    # JPA entities
-    ├── dto/                       # Request/response DTOs
-    ├── repository/                # Spring Data JPA repos
-    ├── enums/                     # OrderStatus, UserRole, CouponType
-    ├── filters/                   # JwtRequestFilter
-    ├── utils/                     # SecurityUtils (getCurrentUserId)
-    └── config/                    # SecurityConfig, SpaFallbackController
+Never trusting the browser is the main idea. It can't set the price, and it can't claim to have paid.
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant S as ShopKart
+    participant R as Razorpay
+    C->>S: Delivery address
+    S->>S: Lock cart, price it, check stock
+    S->>R: Create payment order for that exact amount
+    C->>R: Pay
+    par Whichever arrives first places the order
+        R-->>C: Signed proof of payment
+        C->>S: Send proof
+    and
+        R->>S: Signed webhook
+    end
+    S->>S: Check signature, take stock, place order once
+    alt Sold out, or the cart changed
+        S->>R: Refund in full, retry until accepted
+    end
 ```
 
----
+| What could go wrong | What happens |
+|---|---|
+| Someone edits the price in the browser | The server ignores it and prices the cart itself |
+| A fake "I paid" request | The signature check fails and nothing is placed |
+| Double click, or browser and webhook together | One order |
+| Two people buy the last item | One gets it, the other is refunded |
+| The browser closes right after paying | The webhook places the order |
+| Razorpay is down during a refund | The refund is saved and retried every 10 minutes |
 
-## API Overview
+Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout/PaymentFlowTest.java), apart from Razorpay's own systems, which the tests replace with a stand-in.
 
-All endpoints at `http://localhost:8080`.  
-Protected endpoints require `Authorization: Bearer <token>`.
+## 🧪 Tests
 
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/signup` | Public | Register |
-| POST | `/api/auth/login` | Public | Login, returns JWT |
-| GET | `/api/customer/products` | CUSTOMER | List products |
-| GET | `/api/customer/products/search?name=` | CUSTOMER | Search |
-| GET | `/api/customer/coupons` | CUSTOMER | Available coupons with targeting info |
-| POST | `/api/customer/cart` | CUSTOMER | Add to cart (userId from JWT) |
-| GET | `/api/customer/cart/{userId}` | CUSTOMER | Get cart with discounted product IDs |
-| PUT | `/api/customer/cart/increase` | CUSTOMER | Increase quantity |
-| PUT | `/api/customer/cart/decrease` | CUSTOMER | Decrease quantity |
-| POST | `/api/customer/cart/{userId}/coupon?code=` | CUSTOMER | Apply coupon |
-| POST | `/api/customer/cart/place-order` | CUSTOMER | Place order |
-| DELETE | `/api/customer/cart/{userId}/{productId}` | CUSTOMER | Remove item |
-| GET | `/api/customer/cart/{userId}/orders` | CUSTOMER | Order history |
-| POST | `/api/admin/coupons` | ADMIN | Create targeted coupon |
-| PUT | `/api/admin/coupons/{id}` | ADMIN | Update coupon |
-| GET | `/api/admin/coupons` | ADMIN | List coupons |
-| DELETE | `/api/admin/coupons/{id}` | ADMIN | Delete coupon |
-| GET | `/api/admin/orders` | ADMIN | All orders |
-| GET | `/api/admin/orders/{id}/{status}` | ADMIN | Update order status |
+```bash
+./mvnw test                                                      # 33 server tests, no database needed
+cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 10 front end tests
+```
 
----
+CI also runs the server tests on real MySQL with the real migrations, then builds and starts the Docker image.
 
-## License
+## 🗂 Project layout
 
-MIT
+```
+src/main/java/com/stack/ecom/
+├── controller/          REST API, split into customer and admin
+├── services/checkout/   Pricing, payment, stock and refunds  ← start here
+├── services/            Everything else
+├── entity/ repository/  Database access
+└── filters/ config/     Login tokens and access rules
+src/main/resources/db/migration/   Database schema, one file per change
+EcomUI/                  Angular front end
+docs/                    Architecture, deployment, demo data
+```
+
+The API is documented at `/swagger-ui.html` while the app is running.
+
+> [!NOTE]
+> `api-gateway`, `eureka-server` and the `*-service` folders are an unfinished microservices version kept for learning. **Don't put it online.** [Here's why](docs/ARCHITECTURE.md#the-microservices-experiment).
+
+## 🧭 Known limits
+
+- Login limits and password reset codes are kept in memory, so run **one** copy of the app.
+- Images are stored on disk, so the host needs a persistent volume.
+- Refunds are always for the whole order.
+- The cart holds one size or colour of each product at a time.
+
+## 📄 Licence
+
+[MIT](LICENSE)

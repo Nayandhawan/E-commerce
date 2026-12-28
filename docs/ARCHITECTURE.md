@@ -1,0 +1,81 @@
+# Architecture
+
+ShopKart is one Spring Boot app. It serves the Angular front end and the API from the same address and stores everything in MySQL.
+
+```mermaid
+flowchart LR
+    B[Browser<br>Angular 18 + NgRx] -->|JSON + login token| F[Token filter]
+    F --> C[Controllers<br>ownership checks]
+    C --> S[Services]
+    S --> M[(MySQL)]
+    S --> I[(Image folder)]
+    S -->|create order, refund| R[Razorpay]
+    R -->|signed webhook| C
+    S -->|optional| E[Email]
+```
+
+## An order's life
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: cart
+    PENDING --> PLACED: payment verified
+    PLACED --> SHIPPED: admin
+    SHIPPED --> DELIVERED: admin
+    PLACED --> CANCELLED: customer, refunded and restocked
+    DELIVERED --> RETURN_REQUESTED: customer
+    RETURN_REQUESTED --> RETURNED: approved, refunded and restocked
+    RETURN_REQUESTED --> DELIVERED: rejected
+```
+
+A cart is an order in the `PENDING` state. Any other move is refused.
+
+## Main tables
+
+```mermaid
+erDiagram
+    users ||--o{ orders : places
+    orders ||--|{ cart_items : contains
+    product ||--o{ cart_items : "sold as"
+    category ||--o{ product : groups
+    product ||--o{ product_variants : "sizes and colours"
+    orders ||--o{ payment_attempts : "paid by"
+    coupons |o--o{ orders : discounts
+    users ||--o{ review : writes
+    product ||--o{ review : receives
+```
+
+`payment_attempts` moves from `CREATED` to `PAID`, or to `REFUND_PENDING` and then `REFUNDED`.
+
+## Decisions worth knowing
+
+**Lock the cart first.** Every cart edit, payment and cancellation takes a row lock on the order before doing anything else. That is what makes double clicks and simultaneous webhooks safe. The database runs at `READ COMMITTED`, so whoever waited for the lock sees what the previous request saved.
+
+**Take stock with one statement.** `UPDATE … SET stock = stock - n WHERE stock >= n` succeeds or changes nothing, so two buyers can't both take the last item. Lines are always processed in the same order, which avoids deadlocks.
+
+**Write refunds down before sending them.** A cancellation and its pending refund are saved together. Razorpay is called afterwards and retried on failure. Before each attempt the app asks Razorpay whether the payment was already refunded.
+
+**Work out prices in one place.** `CartPricing` holds every total and coupon rule. Amounts are whole rupees and are converted to paise only for Razorpay.
+
+**Tie tokens to user ids.** An email address can move to another person. An id can't. Resetting a password ends older sessions.
+
+**Let migrations own the schema.** Flyway applies the files in `db/migration`, and Hibernate only checks that they match the code. To change the schema, add a new `V4__…sql` file and never edit an old one.
+
+## Access rules
+
+| Path | Who |
+|---|---|
+| `/api/auth/**`, `/api/images/**`, `/api/customer/cart/track/**` | Everyone |
+| `/api/payment/webhook` | Requests signed by Razorpay |
+| `/api/admin/**`, `/actuator/**` (except health) | Admins |
+| Every other `/api/**` | Logged-in users, for their own data only |
+
+## The microservices experiment
+
+The `*-service`, `api-gateway` and `eureka-server` folders split the same shop into separate services. They are unfinished and **not safe to put online**:
+
+- The order service believes the user id sent in the request.
+- The payment service believes the amount sent by the browser.
+- They have none of the refund, webhook or stock handling above, and the front end's checkout doesn't match them.
+
+To explore them locally: `docker compose -f docker-compose.microservices.yml up --build`.
