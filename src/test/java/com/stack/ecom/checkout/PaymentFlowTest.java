@@ -6,6 +6,7 @@ import com.stack.ecom.entity.Product;
 import com.stack.ecom.entity.ProductVariant;
 import com.stack.ecom.repository.CouponRepository;
 import com.stack.ecom.repository.ProductVariantRepository;
+import com.stack.ecom.services.checkout.PaymentRecovery;
 import com.stack.ecom.services.checkout.RefundService;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.stack.ecom.entity.User;
@@ -17,8 +18,10 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -29,6 +32,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Only the network call to Razorpay is faked. Signatures are really computed and checked. */
@@ -38,6 +42,7 @@ class PaymentFlowTest extends ShopTestSupport {
 
     @SpyBean RazorpayGateway gateway;
     @Autowired RefundService refunds;
+    @Autowired PaymentRecovery recovery;
     @Autowired CouponRepository coupons;
     @Autowired ProductVariantRepository variants;
 
@@ -187,6 +192,24 @@ class PaymentFlowTest extends ShopTestSupport {
     }
 
     @Test
+    void paymentNobodyReportedIsFoundAndPlaced() throws Exception {
+        User paid = newCustomer(), abandoned = newCustomer();
+        addToCart(paid, newProduct(500, 5));
+        addToCart(abandoned, newProduct(500, 5));
+        String paidOrder = startPayment(paid, DELIVERY);
+        startPayment(abandoned, DELIVERY);
+        doReturn(Optional.empty()).when(gateway).findCapturedPayment(anyString());
+        doReturn(Optional.of("pay_" + UUID.randomUUID())).when(gateway).findCapturedPayment(paidOrder);
+
+        recovery.recoverRecent();
+        assertThat(placedOrdersOf(paid).size()).as("too soon, the customer may still be paying").isZero();
+
+        recovery.recover(Instant.now().minusSeconds(3600), Instant.now().plusSeconds(1));
+        assertThat(placedOrdersOf(paid).size()).isEqualTo(1);
+        assertThat(placedOrdersOf(abandoned).size()).isZero();
+    }
+
+    @Test
     void forgedWebhookIsRejected() throws Exception {
         User user = newCustomer();
         addToCart(user, newProduct(500, 5));
@@ -216,6 +239,21 @@ class PaymentFlowTest extends ShopTestSupport {
 
         verify(gateway, timeout(5000).times(1)).refundInFull(paymentId);
         assertThat(placedOrdersOf(user).size()).isZero();
+    }
+
+    @Test
+    void productDeletedWhilePayingIsRefundedNotLost() throws Exception {
+        User user = newCustomer();
+        Product kept = newProduct(500, 5), deleted = newProduct(300, 5);
+        addToCart(user, kept);
+        addToCart(user, deleted);
+        String orderId = startPayment(user, DELIVERY), paymentId = "pay_" + UUID.randomUUID();
+        asAdmin(delete("/api/admin/products/" + deleted.getId())).andExpect(status().isNoContent());
+
+        placeOrder(user, orderId, paymentId, sign(orderId, paymentId)).andExpect(status().isBadRequest());
+
+        verify(gateway, timeout(5000)).refundInFull(paymentId);
+        as(user, get("/api/customer/cart/" + user.getId())).andExpect(jsonPath("$.amount").value(500));
     }
 
     @Test

@@ -30,7 +30,9 @@ USER appuser
 
 COPY --from=builder /app/target/shopkart.jar app.jar
 
-ENV UPLOAD_DIR=/app/uploads JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70
+ENV UPLOAD_DIR=/app/uploads
+# Fixed limits, because hosts such as Railway bill for memory used
+ENV JAVA_TOOL_OPTIONS="-Xmx256m -Xss512k -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m"
 
 EXPOSE 8080
 

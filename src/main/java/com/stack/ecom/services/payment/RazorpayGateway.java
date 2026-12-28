@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.Optional;
 
 @Component
 public class RazorpayGateway implements PaymentGateway {
@@ -50,6 +51,18 @@ public class RazorpayGateway implements PaymentGateway {
     @Override
     public boolean isWebhookValid(byte[] body, String signature) {
         return isSignedWith(webhookSecret, body, signature);
+    }
+
+    @Override
+    public Optional<String> findCapturedPayment(String gatewayOrderId) {
+        try {
+            return new RazorpayClient(keyId, keySecret).orders.fetchPayments(gatewayOrderId).stream()
+                    .filter(payment -> "captured".equals(payment.get("status")))
+                    .map(payment -> payment.<String>get("id"))
+                    .findFirst();
+        } catch (RazorpayException e) {
+            throw new IllegalStateException("Could not look up payments: " + e.getMessage(), e);
+        }
     }
 
     @Override

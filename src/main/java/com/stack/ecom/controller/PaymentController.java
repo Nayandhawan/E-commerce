@@ -50,7 +50,7 @@ public class PaymentController {
         JsonNode event = json.readTree(body);
         if ("payment.captured".equals(event.path("event").asText())) {
             JsonNode payment = event.at("/payload/payment/entity");
-            confirmation.fromWebhook(payment.path("order_id").asText(), payment.path("id").asText());
+            confirmation.fromGateway(payment.path("order_id").asText(), payment.path("id").asText());
         }
         return ResponseEntity.ok().build();
     }

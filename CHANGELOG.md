@@ -7,6 +7,7 @@ The first release. The main app is ready to deploy with Razorpay test keys.
 ### Highlights
 - **Orders need a verified payment.** The server prices the cart, checks Razorpay's signature and places each order once.
 - **Orders survive a closed browser.** A Razorpay webhook places the order if the customer never returns to the page.
+- **Unreported payments are found.** Every five minutes the shop asks Razorpay about unfinished payments from the last day.
 - **Refunds are automatic.** Cancelled, returned, sold-out and changed-cart payments are refunded, with retries if Razorpay is down.
 - **Sizes and colours count.** The chosen option is saved on the order and uses its own stock.
 
@@ -19,8 +20,16 @@ The first release. The main app is ready to deploy with Razorpay test keys.
 - Cancelling an order did not return stock or money.
 - Coupons stayed applied after the cart fell below their minimum.
 - Deleting a product also removed it from past orders. This is now refused.
+- The default address was never filled in at checkout.
+- A product deleted during payment could leave the customer charged for it. They are now refunded.
+- Failed admin actions showed nothing, and other messages appeared twice.
+- Mistyped page addresses showed raw data instead of the "not found" page.
 - The health check failed when email was not configured.
 - A cart could stay stuck loading after a refused change, and stayed visible after logout.
+
+### Changed
+- Memory use is capped, so the shop fits a small, cheap server.
+- The unfinished microservices version moved to the `archive/microservices` branch.
 
 ### Security
 - Login tokens belong to a user id, not an email address, and end when the password is reset.

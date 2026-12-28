@@ -16,7 +16,8 @@ public class SpaController {
         "/signup",
         "/admin/**",
         "/customer/**",
-        "/order"
+        "/order",
+        "/{path:[^.]*}" // unknown addresses show the "not found" page
     })
     public String spa() {
         return "forward:/index.html";

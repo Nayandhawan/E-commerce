@@ -39,16 +39,19 @@ public class PaymentConfirmation {
         return confirm(gatewayOrderId, paymentId);
     }
 
-    /** Never throws for a payment that is settled or not ours, because Razorpay would keep resending it. */
-    public void fromWebhook(String gatewayOrderId, String paymentId) {
+    /**
+     * For payments reported by Razorpay itself, through the webhook or a lookup.
+     * Never throws for a payment that is settled or not ours, because Razorpay would keep resending it.
+     */
+    public void fromGateway(String gatewayOrderId, String paymentId) {
         if (payments.findOrderId(gatewayOrderId).isEmpty()) {
-            log.warn("Webhook ignored: gateway order {} was not raised by this shop", gatewayOrderId);
+            log.warn("Payment ignored: gateway order {} was not raised by this shop", gatewayOrderId);
             return;
         }
         try {
             confirm(gatewayOrderId, paymentId);
         } catch (ValidationException e) {
-            log.warn("Webhook payment {} did not place an order: {}", paymentId, e.getMessage());
+            log.warn("Payment {} did not place an order: {}", paymentId, e.getMessage());
         }
     }
 

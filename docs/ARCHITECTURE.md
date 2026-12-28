@@ -70,12 +70,12 @@ erDiagram
 | `/api/admin/**`, `/actuator/**` (except health) | Admins |
 | Every other `/api/**` | Logged-in users, for their own data only |
 
-## The microservices experiment
+## Why one app and not microservices
 
-The `*-service`, `api-gateway` and `eureka-server` folders split the same shop into separate services. They are unfinished and **not safe to put online**:
+An earlier version split the shop into seven services. It is kept on the `archive/microservices` branch, unfinished. One app won because:
 
-- The order service believes the user id sent in the request.
-- The payment service believes the amount sent by the browser.
-- They have none of the refund, webhook or stock handling above, and the front end's checkout doesn't match them.
+- **Cost.** Seven Java programs need several times the memory of one, and small hosts bill for memory.
+- **Correctness.** Placing an order, taking stock and recording a refund happen in one database transaction. Across services, that needs much more code to get right.
+- **Size.** One person maintains this shop, so separate deployments would add work without a benefit.
 
-To explore them locally: `docker compose -f docker-compose.microservices.yml up --build`.
+If one part ever needs to grow by itself, payments are the easiest to split off, since they already sit behind `PaymentGateway`.
