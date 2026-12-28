@@ -4,7 +4,6 @@ import com.stack.ecom.dto.SignupRequest;
 import com.stack.ecom.dto.UserDto;
 import com.stack.ecom.entity.Order;
 import com.stack.ecom.entity.User;
-import com.stack.ecom.enums.OrderStatus;
 import com.stack.ecom.enums.UserRole;
 import com.stack.ecom.repository.OrderRepository;
 import com.stack.ecom.repository.UserRepository;
@@ -14,6 +13,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import jakarta.mail.internet.MimeMessage;
@@ -28,8 +29,11 @@ public class AuthServiceImpl implements AuthService {
     private final OtpStore otpStore;
     private final JavaMailSender mailSender;
 
-    @Value("${app.admin.password:admin}")
+    @Value("${app.admin.password:}")
     private String adminPassword;
+
+    @Value("${app.admin.email:admin@test.com}")
+    private String adminEmail;
 
     public AuthServiceImpl(UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
@@ -46,19 +50,13 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public UserDto createUser(SignupRequest signupRequest) {
         User user = new User();
-        user.setEmail(signupRequest.getEmail());
+        user.setEmail(signupRequest.getEmail().trim().toLowerCase());
         user.setName(signupRequest.getName());
         user.setPassword(passwordEncoder.encode(signupRequest.getPassword()));
         user.setRole(UserRole.CUSTOMER);
         User createdUser = userRepository.save(user);
 
-        Order order = new Order();
-        order.setAmount(0L);
-        order.setTotalAmount(0L);
-        order.setDiscount(0L);
-        order.setUser(createdUser);
-        order.setOrderStatus(OrderStatus.PENDING);
-        orderRepository.save(order);
+        orderRepository.save(Order.emptyCartFor(createdUser));
 
         UserDto userDto = new UserDto();
         userDto.setId(createdUser.getId());
@@ -67,9 +65,10 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Boolean hasUserWithEmail(String email) {
-        return userRepository.findFirstByEmail(email).isPresent();
+        return userRepository.findFirstByEmail(email.trim().toLowerCase()).isPresent();
     }
 
+    @Async // so the response time does not reveal whether the account exists
     @Override
     public void sendPasswordResetOtp(String email) {
         Optional<User> optionalUser = userRepository.findFirstByEmail(email.toLowerCase());
@@ -89,7 +88,7 @@ public class AuthServiceImpl implements AuthService {
                 + "</div>", true);
             mailSender.send(msg);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to send OTP email", e);
+            LoggerFactory.getLogger(AuthServiceImpl.class).error("Could not send the password reset email: {}", e.getMessage());
         }
     }
 
@@ -105,6 +104,8 @@ public class AuthServiceImpl implements AuthService {
         if (optionalUser.isEmpty()) return false;
         User user = optionalUser.get();
         user.setPassword(passwordEncoder.encode(newPassword));
+        // Token times are whole seconds
+        user.setTokensValidFrom(new java.util.Date(System.currentTimeMillis() / 1000 * 1000));
         userRepository.save(user);
         otpStore.remove(email);
         return true;
@@ -112,14 +113,16 @@ public class AuthServiceImpl implements AuthService {
 
     @PostConstruct
     public void createAdminAccount() {
-        User adminAccount = userRepository.findByRole(UserRole.ADMIN);
-        if (adminAccount == null) {
-            User user = new User();
-            user.setEmail("admin@test.com");
-            user.setName("admin");
-            user.setRole(UserRole.ADMIN);
-            user.setPassword(passwordEncoder.encode(adminPassword));
-            userRepository.save(user);
+        if (userRepository.existsByRole(UserRole.ADMIN)) return;
+        if (adminPassword.isBlank()) {
+            LoggerFactory.getLogger(AuthServiceImpl.class).warn("ADMIN_PASSWORD is not set, so no admin account was created");
+            return;
         }
+        User user = new User();
+        user.setEmail(adminEmail.trim().toLowerCase());
+        user.setName("admin");
+        user.setRole(UserRole.ADMIN);
+        user.setPassword(passwordEncoder.encode(adminPassword));
+        userRepository.save(user);
     }
 }

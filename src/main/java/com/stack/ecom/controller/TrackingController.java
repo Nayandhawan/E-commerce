@@ -1,6 +1,6 @@
 package com.stack.ecom.controller;
 
-import com.stack.ecom.dto.OrderDto;
+import com.stack.ecom.dto.TrackingDto;
 import com.stack.ecom.services.customer.cart.CartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +19,8 @@ public class TrackingController {
         this.cartService = cartService;
     }
 
-    @GetMapping("/order/{trackingId}")
-    public ResponseEntity<OrderDto> searchOrderByTrackingId(@PathVariable UUID trackingId){
-        OrderDto orderDto = cartService.searchOrderByTrackingId(trackingId);
-        if (orderDto == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(orderDto);
+    @GetMapping("/api/customer/cart/track/{trackingId}")
+    public ResponseEntity<TrackingDto> searchOrderByTrackingId(@PathVariable UUID trackingId){
+        return ResponseEntity.of(cartService.trackOrder(trackingId));
     }
 }

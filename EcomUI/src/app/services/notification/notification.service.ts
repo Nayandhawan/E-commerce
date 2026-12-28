@@ -1,10 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, interval, Subscription } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, interval, Subscription } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 import { UserStorageService } from '../storage/user-storage.service';
 
-const BASE = 'http://localhost:8080/api/customer/notifications';
+const BASE = environment.apiUrl + 'api/customer/notifications';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService implements OnDestroy {
@@ -20,7 +21,8 @@ export class NotificationService implements OnDestroy {
     if (this.pollSub) return;
     this.fetchUnreadCount();
     this.pollSub = interval(30000).pipe(
-      switchMap(() => this.http.get<{ count: number }>(`${BASE}/${UserStorageService.getUserId()}/unread-count`))
+      switchMap(() => this.http.get<{ count: number }>(`${BASE}/${UserStorageService.getUserId()}/unread-count`)
+        .pipe(catchError(() => EMPTY))) // one failed poll must not stop the rest
     ).subscribe(res => this.unreadCount$.next(res.count));
   }
 

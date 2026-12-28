@@ -114,7 +114,7 @@ export class AdminService {
   }
 
   changeOrderStatus(orderId: number, status: string): Observable<any> {
-    return this.http.get(environment.apiUrl + `api/admin/orders/${orderId}/${status}`, {
+    return this.http.patch(environment.apiUrl + `api/admin/orders/${orderId}/${status}`, {}, {
       headers: this.createAuthorizationHeader(),
     });
   }

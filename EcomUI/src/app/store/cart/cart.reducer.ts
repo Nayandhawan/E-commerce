@@ -1,9 +1,10 @@
+import { logout } from '../auth/auth.actions';
 import { createReducer, on } from '@ngrx/store';
 import {
   loadCart, loadCartSuccess, loadCartFailure,
   increaseQuantity, decreaseQuantity,
   applyCoupon, applyCouponSuccess, applyCouponFailure,
-  removeFromCart
+  removeFromCart, removeFromCartFailure, removeCouponFailure, quantityChangeFailure
 } from './cart.actions';
 
 export interface CartState {
@@ -28,5 +29,8 @@ export const cartReducer = createReducer(
   on(increaseQuantity, decreaseQuantity, removeFromCart, state => ({ ...state, loading: true })),
   on(applyCoupon, state => ({ ...state, loading: true, error: null })),
   on(applyCouponSuccess, state => ({ ...state, loading: false })),
+  on(quantityChangeFailure, removeFromCartFailure, removeCouponFailure,
+    (state, { error }) => ({ ...state, loading: false, error })),
+  on(logout, () => initialCartState),
   on(applyCouponFailure, (state, { error }) => ({ ...state, loading: false, error }))
 );

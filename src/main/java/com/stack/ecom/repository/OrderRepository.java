@@ -16,6 +16,21 @@ import java.util.UUID;
 @Repository
 public interface OrderRepository extends JpaRepository<Order,Long> {
 
+    /** Locks the cart row so that edits, payment and checkout cannot interleave. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.user.id = :userId AND o.orderStatus = :status ORDER BY o.id DESC")
+    List<Order> lockByUserIdAndOrderStatus(@Param("userId") Long userId, @Param("status") OrderStatus status);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :id")
+    Optional<Order> lockById(@Param("id") Long id);
+
+    @Query("SELECT COUNT(i) > 0 FROM CartItems i WHERE i.product.id = :productId AND i.order.orderStatus <> com.stack.ecom.enums.OrderStatus.PENDING")
+    boolean existsPlacedOrderWithProduct(@Param("productId") Long productId);
+
+    @Query("SELECT COUNT(i) > 0 FROM CartItems i WHERE i.product.id = :productId AND i.order.user.id = :userId AND i.order.orderStatus IN :statuses")
+    boolean existsOrderByUserWithProduct(@Param("userId") Long userId, @Param("productId") Long productId, @Param("statuses") List<OrderStatus> statuses);
+
     Order findFirstByUserIdAndOrderStatus(Long userId, OrderStatus orderStatus);
 
     // Loads order + cart items + their products + user + coupon in minimal queries

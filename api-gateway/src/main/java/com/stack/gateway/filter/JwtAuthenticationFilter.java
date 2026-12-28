@@ -38,8 +38,17 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
 
+        // Service-to-service endpoints are never reachable from outside
+        if (path.startsWith("/api/internal/")) {
+            exchange.getResponse().setStatusCode(HttpStatus.NOT_FOUND);
+            return exchange.getResponse().setComplete();
+        }
+
         if (isPublicPath(path)) {
-            return chain.filter(exchange);
+            // Drop identity headers the caller may have forged
+            ServerHttpRequest anonymous = exchange.getRequest().mutate()
+                    .headers(h -> { h.remove("X-User-Email"); h.remove("X-User-Role"); }).build();
+            return chain.filter(exchange.mutate().request(anonymous).build());
         }
 
         String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
@@ -59,6 +68,11 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         // Inject user info as headers for downstream services
         String username = jwtUtil.extractUsername(token);
         String role = jwtUtil.extractRole(token);
+
+        if (path.startsWith("/api/admin/") && !"ADMIN".equals(role)) {
+            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+            return exchange.getResponse().setComplete();
+        }
 
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                 .header("X-User-Email", username)

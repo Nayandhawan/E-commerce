@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, OnInit } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { CustomerService } from '../../services/customer.service';
@@ -70,12 +71,12 @@ export class MyOrdersComponent implements OnInit {
     this.customerService.cancelOrder(orderId).subscribe({
       next: () => {
         this.cancellingId = null;
-        this.messageService.add({ severity: 'success', summary: 'Order Cancelled', detail: 'Your order has been cancelled.', life: 4000 });
+        this.messageService.add({ severity: 'success', summary: 'Order Cancelled', detail: 'Your order has been cancelled and your payment is being refunded.', life: 4000 });
         this.getMyOrders();
       },
       error: (err) => {
         this.cancellingId = null;
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error || 'Could not cancel the order.', life: 4000 });
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not cancel the order.'), life: 4000 });
       }
     });
   }
@@ -103,7 +104,7 @@ export class MyOrdersComponent implements OnInit {
       },
       error: (err) => {
         this.returningId = null;
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error || 'Could not submit return request.', life: 4000 });
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not submit return request.'), life: 4000 });
       }
     });
   }
@@ -114,6 +115,11 @@ export class MyOrdersComponent implements OnInit {
 
   downloadInvoice(order: any) {
     const date = order.date ? new Date(order.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+    const esc = (text: string) => {
+      const el = document.createElement('div');
+      el.textContent = text || '—';
+      return el.innerHTML;
+    };
     const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Invoice #${order.id}</title>
 <style>
@@ -146,8 +152,8 @@ export class MyOrdersComponent implements OnInit {
 <div class="meta-grid">
   <div><span class="meta-label">Date</span><br><span class="meta-value">${date}</span></div>
   <div><span class="meta-label">Tracking ID</span><br><span class="meta-value" style="font-family:monospace;font-size:10px">${order.trackingId || '—'}</span></div>
-  <div><span class="meta-label">Bill To</span><br><span class="meta-value">${order.userName || '—'}</span></div>
-  <div><span class="meta-label">Ship To</span><br><span class="meta-value">${order.address || '—'}</span></div>
+  <div><span class="meta-label">Bill To</span><br><span class="meta-value">${esc(order.userName)}</span></div>
+  <div><span class="meta-label">Ship To</span><br><span class="meta-value">${esc(order.address)}</span></div>
 </div>
 <hr class="divider">
 <table>

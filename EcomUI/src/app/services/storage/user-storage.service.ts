@@ -57,18 +57,13 @@ export class UserStorageService {
   }
 
   static isAdminLoggedIn():boolean{
-    if(this.getToken === null){
-      console.log(JSON.stringify(this.getToken));
-      return false;
-    }
+    if (!this.getToken()) return false;
     const role: string = this.getUserRole();
     return role == 'ADMIN';
   }
 
   static isCustomerLoggedIn():boolean{
-    if(this.getToken === null){
-      return false;
-    }
+    if (!this.getToken()) return false;
     const role: string = this.getUserRole();
     return role == 'CUSTOMER';
   }

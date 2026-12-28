@@ -29,6 +29,10 @@ public class ProductDto {
     private Long stockQuantity;
 
     private Double averageRating;
+    private String variantLabel;
+
+    public String getVariantLabel() { return variantLabel; }
+    public void setVariantLabel(String variantLabel) { this.variantLabel = variantLabel; }
 
     public String getCategoryName() {
         return categoryName;

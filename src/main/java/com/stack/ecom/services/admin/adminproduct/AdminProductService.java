@@ -26,4 +26,6 @@ public interface AdminProductService {
     List<Map<String, Object>> getProductImages(Long productId);
 
     boolean deleteProductImage(Long productId, Long imageId);
+
+    boolean updateStock(Long productId, long quantity);
 }

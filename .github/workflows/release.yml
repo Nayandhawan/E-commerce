@@ -1,0 +1,44 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 tests that version, builds it and publishes a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: EcomUI/package-lock.json
+      - name: Test and build the front end
+        working-directory: EcomUI
+        run: |
+          npm ci
+          npx ng test --watch=false --browsers=ChromeHeadless
+          npm run build -- --configuration production
+      - name: Test and package the app
+        run: sh ./mvnw -B package
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '/^## /{found = index($0, "[" v "]")} found && !/^## /' CHANGELOG.md > notes.md
+          test -s notes.md
+          cp target/shopkart.jar "shopkart-$version.jar"
+          sha256sum "shopkart-$version.jar" > "shopkart-$version.jar.sha256"
+          gh release create "$GITHUB_REF_NAME" "shopkart-$version.jar" "shopkart-$version.jar.sha256" \
+            --title "ShopKart $version" --notes-file notes.md --verify-tag

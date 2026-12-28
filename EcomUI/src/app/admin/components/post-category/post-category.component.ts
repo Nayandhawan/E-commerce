@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -80,7 +81,7 @@ export class PostCategoryComponent {
         if (this.editingCategory?.id === category.id) this.cancelEdit();
         this.getCategories();
       },
-      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete category', life: 4000 })
+      error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Failed to delete category'), life: 4000 })
     });
   }
 

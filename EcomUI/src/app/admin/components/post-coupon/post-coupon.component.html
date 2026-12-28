@@ -42,10 +42,10 @@
           </div>
           <div class="form-group">
             <label>Discount % <span style="color:var(--danger)">*</span></label>
-            <input pInputText type="number" formControlName="discount" placeholder="1–100" />
+            <input pInputText type="number" formControlName="discount" placeholder="1–99" />
             <p class="field-error flex items-center gap-1"
                *ngIf="couponForm.get('discount')?.invalid && couponForm.get('discount')?.touched">
-              <lucide-angular name="circle-alert" [size]="13" strokeWidth="2"></lucide-angular> Enter 1–100
+              <lucide-angular name="circle-alert" [size]="13" strokeWidth="2"></lucide-angular> Enter 1–99
             </p>
           </div>
         </div>

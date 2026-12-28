@@ -1,0 +1,37 @@
+# Changelog
+
+## [1.0.0] - 2026-12-28
+
+The first release. The main app is ready to deploy with Razorpay test keys.
+
+### Highlights
+- **Orders need a verified payment.** The server prices the cart, checks Razorpay's signature and places each order once.
+- **Orders survive a closed browser.** A Razorpay webhook places the order if the customer never returns to the page.
+- **Refunds are automatic.** Cancelled, returned, sold-out and changed-cart payments are refunded, with retries if Razorpay is down.
+- **Sizes and colours count.** The chosen option is saved on the order and uses its own stock.
+
+### Fixed
+- Unpaid orders, other customers' orders and negative cart totals were possible.
+- Customers could read each other's notifications, wishlists and order items.
+- Order tracking called an endpoint that did not exist.
+- The Order Items page was always empty, so nobody could write a review.
+- Notifications only worked on `localhost`.
+- Cancelling an order did not return stock or money.
+- Coupons stayed applied after the cart fell below their minimum.
+- Deleting a product also removed it from past orders. This is now refused.
+- The health check failed when email was not configured.
+- A cart could stay stuck loading after a refused change, and stayed visible after logout.
+
+### Security
+- Login tokens belong to a user id, not an email address, and end when the password is reset.
+- Repeated wrong passwords and reset requests are limited.
+- There is no default admin password.
+- SVG uploads are refused, because they can carry scripts.
+- Public tracking no longer shows a name, address or amount.
+- Reviews need a delivered order, and there is one per customer and product.
+
+### Upgrading an existing database
+- Back it up first. Flyway updates the schema on the first start.
+- Everyone has to log in again.
+- If two accounts share an email, the upgrade stops. `V3__unique_customer_email.sql` explains how to fix that.
+- Orders placed before this version have no payment record, so refund those in the Razorpay dashboard.

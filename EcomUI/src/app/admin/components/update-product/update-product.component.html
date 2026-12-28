@@ -29,7 +29,7 @@
                  onmouseleave="this.style.borderColor='var(--border)';this.style.background='';this.style.color='var(--text-muted)'">
             <lucide-angular name="camera" [size]="18" strokeWidth="1.5" style="color:var(--primary);flex-shrink:0"></lucide-angular>
             <span>{{ selectedFile ? selectedFile.name : 'Click to change image' }}</span>
-            <input type="file" hidden accept="image/*" (change)="onFileSelected($event)" />
+            <input type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,image/avif" (change)="onFileSelected($event)" />
           </label>
           <img *ngIf="imagePreview || existingImage" [src]="imagePreview || existingImage"
                class="mt-3 w-24 h-24 object-cover rounded-xl shadow-sm"
@@ -115,7 +115,7 @@
             <label class="gallery-file-label">
               <lucide-angular name="image-plus" [size]="15" strokeWidth="1.5"></lucide-angular>
               {{ galleryFile ? galleryFile.name : 'Choose image' }}
-              <input type="file" hidden accept="image/*" (change)="onGalleryFileSelected($event)" />
+              <input type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif,image/avif" (change)="onGalleryFileSelected($event)" />
             </label>
             <button type="button" class="gallery-upload-btn" (click)="uploadGalleryImage()" [disabled]="!galleryFile || uploadingGallery">
               <lucide-angular name="upload" [size]="14" strokeWidth="2"></lucide-angular>

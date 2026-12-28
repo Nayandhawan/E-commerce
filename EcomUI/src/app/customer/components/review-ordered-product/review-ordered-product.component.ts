@@ -1,9 +1,9 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { CustomerService } from '../../services/customer.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UserStorageService } from '../../../services/storage/user-storage.service';
 
 @Component({
   selector: 'app-review-ordered-product',
@@ -48,20 +48,18 @@ export class ReviewOrderedProductComponent {
 
   submitForm(){
     const formdata: FormData = new FormData();
-    formdata.append('img',this.selectedFile);
+    if (this.selectedFile) formdata.append('img', this.selectedFile);
     formdata.append('productId',this.productId.toString());
-    formdata.append('userId',UserStorageService.getUserId().toString());
     formdata.append('rating',this.reviewForm.get('rating').value);
     formdata.append('description', this.reviewForm.get('description').value);
 
-    this.customerService.giveReview(formdata).subscribe(res =>{
-      if(res != null){
+    this.customerService.giveReview(formdata).subscribe({
+      next: () => {
         this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Review Posted Successfully', life: 5000 });
         this.router.navigateByUrl('/customer/my_orders');
-      }else{
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Something went wrong', life: 5000 });
-      }
-    })
+      },
+      error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not post your review'), life: 5000 })
+    });
   }
 
 }

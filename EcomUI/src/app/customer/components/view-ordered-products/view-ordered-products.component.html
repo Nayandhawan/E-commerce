@@ -2,9 +2,9 @@
   <h2 class="section-title">Order Items</h2>
   <div class="ordered-list">
     <div class="ordered-item" *ngFor="let p of orderedProductDetailsList">
-      <img [src]="p.processedImg" [alt]="p.name" class="ordered-img" />
+      <img *ngIf="p.processedImg" [src]="p.processedImg" [alt]="p.name" class="ordered-img" />
       <div class="ordered-info">
-        <p class="ordered-name">{{ p.name }}</p>
+        <p class="ordered-name">{{ p.name }}<ng-container *ngIf="p.variantLabel"> ({{ p.variantLabel }})</ng-container></p>
         <p class="ordered-meta">Qty: {{ p.quantity }} &nbsp;·&nbsp; ₹{{ p.price | number }} each</p>
       </div>
       <a [routerLink]="['/customer/review', p.id]"

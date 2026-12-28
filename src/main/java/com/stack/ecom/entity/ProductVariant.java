@@ -32,6 +32,11 @@ public class ProductVariant {
     public Long getStockQuantity() { return stockQuantity; }
     public void setStockQuantity(Long stockQuantity) { this.stockQuantity = stockQuantity; }
 
+    public String label() {
+        if (size == null || size.isBlank()) return colour;
+        return colour == null || colour.isBlank() ? size : size + " / " + colour;
+    }
+
     public ProductVariantDto toDto() {
         ProductVariantDto dto = new ProductVariantDto();
         dto.setId(id);

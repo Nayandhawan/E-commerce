@@ -19,6 +19,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - service: shopkart # the main app
+            context: .
           - service: user-service
             context: user-service
           - service: product-service
@@ -69,4 +71,4 @@ jobs:
           echo "## Deployment images pushed" >> $GITHUB_STEP_SUMMARY
           echo "Registry: ghcr.io/nayandhawan/e-commerce" >> $GITHUB_STEP_SUMMARY
           echo "Tag: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
-          echo "All 7 service images pushed to GHCR successfully." >> $GITHUB_STEP_SUMMARY
+          echo "All 8 images pushed to GHCR successfully." >> $GITHUB_STEP_SUMMARY

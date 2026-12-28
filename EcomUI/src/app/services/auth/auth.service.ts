@@ -46,6 +46,6 @@ export class AuthService {
   }
 
   resetPassword(email: string, otp: string, newPassword: string): Observable<any> {
-    return this.http.post(environment.apiUrl + `api/auth/reset-password?email=${encodeURIComponent(email)}&otp=${otp}&newPassword=${encodeURIComponent(newPassword)}`, {}, { responseType: 'text' });
+    return this.http.post(environment.apiUrl + 'api/auth/reset-password', { email, otp, newPassword }, { responseType: 'text' });
   }
 }

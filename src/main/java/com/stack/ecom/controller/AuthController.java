@@ -7,7 +7,11 @@ import com.stack.ecom.dto.UserDto;
 import com.stack.ecom.entity.User;
 import com.stack.ecom.repository.UserRepository;
 import com.stack.ecom.services.auth.AuthService;
+import com.stack.ecom.dto.PasswordResetRequest;
+import com.stack.ecom.utils.AttemptLimiter;
 import com.stack.ecom.utils.JwtUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.AuthenticationException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,12 +35,15 @@ public class AuthController {
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
     private final AuthService authService;
+    private final AttemptLimiter limiter;
 
     public AuthController(AuthenticationManager authenticationManager,
                           UserDetailsService userDetailsService,
                           UserRepository userRepository,
                           JwtUtil jwtUtil,
-                          AuthService authService) {
+                          AuthService authService,
+                          AttemptLimiter limiter) {
+        this.limiter = limiter;
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
         this.userRepository = userRepository;
@@ -46,13 +53,24 @@ public class AuthController {
 
     @PostMapping("/api/auth/login")
     public ResponseEntity<LoginResponse> createAuthenticationToken(
-            @Valid @RequestBody AuthenticationRequest request) {
+            @Valid @RequestBody AuthenticationRequest request, HttpServletRequest http) {
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
+        String email = request.getUsername().trim().toLowerCase();
+        String accountKey = "login:" + http.getRemoteAddr() + ":" + email;
+        String addressKey = "login:" + http.getRemoteAddr();
+        limiter.check(accountKey, 5);
+        limiter.check(addressKey, 50);
 
-        UserDetails userDetails = userDetailsService.loadUserByUsername(request.getUsername());
+        try {
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, request.getPassword()));
+        } catch (AuthenticationException e) {
+            limiter.record(accountKey);
+            limiter.record(addressKey);
+            throw e;
+        }
+        limiter.clear(accountKey);
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
         Optional<User> optionalUser = userRepository.findFirstByEmail(userDetails.getUsername());
 
         if (optionalUser.isEmpty()) {
@@ -60,7 +78,7 @@ public class AuthController {
         }
 
         User user = optionalUser.get();
-        String jwt = jwtUtil.generateToken(userDetails.getUsername());
+        String jwt = jwtUtil.generateToken(user.getId());
 
         LoginResponse body = new LoginResponse(user.getId(), user.getRole().name(), jwt, user.getName(), user.getEmail());
 
@@ -78,28 +96,27 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(userDto);
     }
 
+    /** Always answers the same way, so it cannot be used to find out who has an account. */
     @PostMapping("/api/auth/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestParam String email) {
-        try {
-            authService.sendPasswordResetOtp(email);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send OTP");
-        }
-        return ResponseEntity.ok("OTP sent");
+    public ResponseEntity<?> forgotPassword(@RequestParam String email, HttpServletRequest http) {
+        String key = "otp:" + http.getRemoteAddr();
+        limiter.check(key, 5);
+        limiter.record(key);
+        authService.sendPasswordResetOtp(email.trim().toLowerCase());
+        return ResponseEntity.ok("If this email has an account, an OTP has been sent");
     }
 
     @PostMapping("/api/auth/verify-otp")
     public ResponseEntity<?> verifyOtp(@RequestParam String email, @RequestParam String otp) {
-        if (authService.verifyOtp(email, otp)) {
+        if (authService.verifyOtp(email.trim(), otp)) {
             return ResponseEntity.ok("OTP valid");
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired OTP");
     }
 
     @PostMapping("/api/auth/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestParam String email, @RequestParam String otp,
-                                            @RequestParam String newPassword) {
-        if (authService.resetPassword(email, otp, newPassword)) {
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody PasswordResetRequest request) {
+        if (authService.resetPassword(request.email().trim(), request.otp(), request.newPassword())) {
             return ResponseEntity.ok("Password reset successful");
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired OTP");

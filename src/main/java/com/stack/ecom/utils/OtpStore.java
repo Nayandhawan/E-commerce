@@ -10,14 +10,16 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class OtpStore {
 
-    private record OtpEntry(String otp, Instant expiresAt) {}
+    private record OtpEntry(String otp, Instant expiresAt, int failures) {}
+
+    private static final int MAX_FAILURES = 5;
 
     private final Map<String, OtpEntry> store = new ConcurrentHashMap<>();
-    private final Random random = new Random();
+    private final Random random = new java.security.SecureRandom();
 
     public String generateAndStore(String email) {
         String otp = String.format("%06d", random.nextInt(1_000_000));
-        store.put(email.toLowerCase(), new OtpEntry(otp, Instant.now().plusSeconds(600)));
+        store.put(email.toLowerCase(), new OtpEntry(otp, Instant.now().plusSeconds(600), 0));
         return otp;
     }
 
@@ -27,7 +29,11 @@ public class OtpStore {
             store.remove(email.toLowerCase());
             return false;
         }
-        return entry.otp().equals(otp);
+        if (entry.otp().equals(otp)) return true;
+        // A six-digit code is guessable without a limit
+        store.computeIfPresent(email.toLowerCase(), (key, e) ->
+                e.failures() + 1 >= MAX_FAILURES ? null : new OtpEntry(e.otp(), e.expiresAt(), e.failures() + 1));
+        return false;
     }
 
     public void remove(String email) {

@@ -8,6 +8,10 @@ public class AddProductInCartDto {
     private Long userId;
 
     private Long productId;
+    private Long variantId;
+
+    public Long getVariantId() { return variantId; }
+    public void setVariantId(Long variantId) { this.variantId = variantId; }
 
     public Long getUserId() {
         return userId;

@@ -14,12 +14,12 @@ import java.util.UUID;
 @Service
 public class ImageStorageService {
 
+    // No SVG: it can contain scripts that would run as this site
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-            "jpg", "jpeg", "png", "webp", "gif", "avif", "svg", "bmp", "tiff", "tif", "ico"
+            "jpg", "jpeg", "png", "webp", "gif", "avif"
     );
     private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
-            "image/jpeg", "image/png", "image/webp", "image/gif",
-            "image/avif", "image/svg+xml", "image/bmp", "image/tiff", "image/x-icon", "image/vnd.microsoft.icon"
+            "image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"
     );
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
@@ -49,7 +49,7 @@ public class ImageStorageService {
         }
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_MIME_TYPES.contains(contentType.toLowerCase())) {
-            throw new IllegalArgumentException("Only image files (JPEG, PNG, WebP, GIF, AVIF, SVG, BMP, TIFF, ICO) are allowed");
+            throw new IllegalArgumentException("Only image files (JPEG, PNG, WebP, GIF, AVIF) are allowed");
         }
         String ext = getExtension(file.getOriginalFilename());
         if (!ALLOWED_EXTENSIONS.contains(ext)) {
@@ -66,7 +66,9 @@ public class ImageStorageService {
     }
 
     public byte[] load(String type, String filename) throws IOException {
-        Path file = Paths.get(uploadDir, type, filename);
+        Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path file = root.resolve(type).resolve(filename).normalize();
+        if (!file.startsWith(root)) throw new IOException("Invalid image path");
         return Files.readAllBytes(file);
     }
 

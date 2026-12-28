@@ -34,7 +34,7 @@
     </div>
     <ng-template #empty>
       <div class="wl-empty">
-        <lucide-angular name="heart" [size]="56" class="wl-empty__icon" strokeWidth="1"></lucide-angular>
+        <div #wlEmptyFigure class="wl-empty__figure" aria-hidden="true"></div>
         <h3>Your wishlist is empty</h3>
         <p>Save items you love and find them here</p>
         <a class="wl-shop-btn" routerLink="/customer/dashboard">Start Shopping</a>

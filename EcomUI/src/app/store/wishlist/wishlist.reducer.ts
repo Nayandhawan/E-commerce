@@ -1,3 +1,4 @@
+import { logout } from '../auth/auth.actions';
 import { createReducer, on } from '@ngrx/store';
 import {
   loadWishlist, loadWishlistSuccess, loadWishlistFailure,
@@ -42,5 +43,6 @@ export const wishlistReducer = createReducer(
     products: state.products.filter(p => (p.productId ?? p.id) !== productId),
     loading: false
   })),
+  on(logout, () => initialWishlistState),
   on(removeFromWishlistFailure, (state, { error }) => ({ ...state, loading: false, error }))
 );

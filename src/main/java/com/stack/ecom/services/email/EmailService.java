@@ -10,6 +10,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -64,12 +65,12 @@ public class EmailService {
                   <p style="font-size:13px;color:#777;margin:0">Track your order status on the <strong>My Orders</strong> page.</p>
                 </div>
                 <div style="background:#f5f5f5;padding:16px 32px;text-align:center;font-size:11px;color:#aaa;border-top:1px solid #e5e5e5">
-                  © 2025 ShopKart. All rights reserved.
+                  © 2026 ShopKart. All rights reserved.
                 </div>
               </div>
             </body>
             </html>
-            """.formatted(name, order.getId(), tracking, address);
+            """.formatted(HtmlUtils.htmlEscape(name), order.getId(), tracking, HtmlUtils.htmlEscape(address));
     }
 
     @Async
@@ -121,11 +122,11 @@ public class EmailService {
                   <p style="font-size:13px;color:#777;margin:0">Questions? Reply to this email or visit your <strong>My Orders</strong> page on ShopKart.</p>
                 </div>
                 <div style="background:#f5f5f5;padding:16px 32px;text-align:center;font-size:11px;color:#aaa;border-top:1px solid #e5e5e5">
-                  © 2025 ShopKart. All rights reserved.
+                  © 2026 ShopKart. All rights reserved.
                 </div>
               </div>
             </body>
             </html>
-            """.formatted(name, order.getId(), date, tracking, address, amount);
+            """.formatted(HtmlUtils.htmlEscape(name), order.getId(), date, tracking, HtmlUtils.htmlEscape(address), amount);
     }
 }

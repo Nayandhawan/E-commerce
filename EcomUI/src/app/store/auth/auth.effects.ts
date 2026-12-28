@@ -1,3 +1,4 @@
+import { errorMessage } from '../../services/error-message';
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -24,7 +25,7 @@ export class AuthEffects {
             const token = UserStorageService.getToken();
             return loginSuccess({ user, token });
           }),
-          catchError(() => of(loginFailure({ error: 'Bad Credentials' })))
+          catchError(err => of(loginFailure({ error: errorMessage(err, 'Could not log in. Please try again.') })))
         )
       )
     )

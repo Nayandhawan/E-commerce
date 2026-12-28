@@ -49,17 +49,21 @@ public class WebSecurityConfiguration {
                                 "/api/auth/forgot-password", "/api/auth/verify-otp", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api/images/**").permitAll()
                         .requestMatchers("/api/customer/cart/track/**").permitAll()
-                        .requestMatchers("/order/**").permitAll()
+                        // Checked by signature instead
+                        .requestMatchers("/api/payment/webhook").permitAll()
                         // Swagger / Actuator (health check)
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         // Admin-only
+                        .requestMatchers("/actuator/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
                         // All other /api/** routes require authentication
                         .requestMatchers("/api/**").authenticated()
                         // Static Angular assets
                         .anyRequest().permitAll()
                 )
+                // 401 tells the front end to log in again. 403 means logged in but not allowed.
+                .exceptionHandling(e -> e.authenticationEntryPoint(new org.springframework.security.web.authentication.HttpStatusEntryPoint(org.springframework.http.HttpStatus.UNAUTHORIZED)))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )

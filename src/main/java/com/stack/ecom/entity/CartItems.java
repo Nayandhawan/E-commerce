@@ -23,6 +23,15 @@ public class CartItems {
 
     private Long quantity;
 
+    /** Kept as plain values so an order still shows what was bought if the option is deleted later. */
+    private Long variantId;
+    private String variantLabel;
+
+    public Long getVariantId() { return variantId; }
+    public void setVariantId(Long variantId) { this.variantId = variantId; }
+    public String getVariantLabel() { return variantLabel; }
+    public void setVariantLabel(String variantLabel) { this.variantLabel = variantLabel; }
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -90,6 +99,7 @@ public class CartItems {
         CartItemsDto cartItemsDto = new CartItemsDto();
         cartItemsDto.setId(getId());
         cartItemsDto.setPrice(getPrice());
+        cartItemsDto.setVariantLabel(variantLabel);
         cartItemsDto.setProductId(getProduct().getId());
         cartItemsDto.setQuantity(getQuantity());
         cartItemsDto.setUserId(getUser().getId());

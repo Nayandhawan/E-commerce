@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../services/error-message';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { AdminService } from '../../service/admin.service';
 import { MessageService } from 'primeng/api';
@@ -29,15 +30,10 @@ export class OrdersComponent {
   }
 
   changeOrderStatus(orderId: number, status: string){
-    this.adminService.changeOrderStatus(orderId,status).subscribe(res =>{
-      if(res.id !=null){
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: "Order status changed successfully", life: 5000 });
-        this.getPlacedOrders();
-      }
-      else{
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: "Something went wrong", life: 5000 });
-      }
-    })
+    this.adminService.changeOrderStatus(orderId, status).subscribe({
+      next: () => this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Order status changed successfully', life: 5000 }),
+      error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not change the status'), life: 5000 })
+    }).add(() => this.getPlacedOrders());
   }
 
   processReturn(orderId: number, action: string) {

@@ -1,3 +1,4 @@
+import { errorMessage } from '../services/error-message';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -79,11 +80,11 @@ export class LoginComponent implements OnInit {
       next: () => {
         this.fpLoading = false;
         this.fpStep = 'otp';
-        this.messageService.add({ severity: 'info', summary: 'OTP Sent', detail: `A 6-digit OTP was sent to ${this.fpEmail}`, life: 6000 });
+        this.messageService.add({ severity: 'info', summary: 'OTP Sent', detail: `If ${this.fpEmail} has an account, a 6-digit OTP is on its way.`, life: 6000 });
       },
-      error: () => {
+      error: (err) => {
         this.fpLoading = false;
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not send OTP. Please try again.', life: 4000 });
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: errorMessage(err, 'Could not send OTP. Please try again.'), life: 4000 });
       }
     });
   }
@@ -105,8 +106,8 @@ export class LoginComponent implements OnInit {
 
   resetPassword() {
     if (!this.fpNewPassword || this.fpNewPassword !== this.fpConfirmPassword) return;
-    if (this.fpNewPassword.length < 6) {
-      this.messageService.add({ severity: 'warn', summary: 'Weak Password', detail: 'Password must be at least 6 characters.', life: 3000 });
+    if (this.fpNewPassword.length < 8) {
+      this.messageService.add({ severity: 'warn', summary: 'Weak Password', detail: 'Password must be at least 8 characters.', life: 3000 });
       return;
     }
     this.fpLoading = true;
