@@ -114,11 +114,11 @@ Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout
 ## 🧪 Tests
 
 ```bash
-./mvnw test                                                      # 34 server tests, no database needed
+./mvnw test                                                      # 35 server tests, no database needed
 cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 10 front end tests
 ```
 
-CI also runs the server tests on real MySQL with the real migrations, then builds and starts the Docker image.
+CI also runs the server tests on real MySQL with the real migrations. It then starts the Docker image, fills it with demo data and calls all 73 API endpoints with [`scripts/smoke_test.py`](scripts/smoke_test.py).
 
 ## 🗂 Project layout
 
@@ -136,8 +136,7 @@ docs/                    Architecture, deployment, demo data
 
 The API is documented at `/swagger-ui.html` while the app is running.
 
-> [!NOTE]
-> `api-gateway`, `eureka-server` and the `*-service` folders are an unfinished microservices version kept for learning. **Don't put it online.** [Here's why](docs/ARCHITECTURE.md#the-microservices-experiment).
+An earlier microservices experiment is kept on the [`archive/microservices`](https://github.com/Nayandhawan/E-commerce/tree/archive/microservices) branch. It is unfinished and shouldn't go online.
 
 ## 🧭 Known limits
 

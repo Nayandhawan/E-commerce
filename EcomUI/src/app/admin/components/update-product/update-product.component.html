@@ -1,4 +1,3 @@
-<p-toast position="top-right"></p-toast>
 
 <div class="min-h-screen flex items-start justify-center px-4 py-10" style="background:var(--bg-base)">
   <div class="w-full max-w-lg">
@@ -52,7 +51,7 @@
           </div>
           <div class="form-group">
             <label>Price <span style="color:var(--danger)">*</span></label>
-            <input pInputText type="number" formControlName="price" placeholder="0.00" />
+            <input pInputText type="number" formControlName="price" min="1" step="1" placeholder="Whole rupees, e.g. 499" />
           </div>
         </div>
 

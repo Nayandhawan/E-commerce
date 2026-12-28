@@ -21,20 +21,6 @@ jobs:
         include:
           - service: shopkart # the main app
             context: .
-          - service: user-service
-            context: user-service
-          - service: product-service
-            context: product-service
-          - service: order-service
-            context: order-service
-          - service: api-gateway
-            context: api-gateway
-          - service: eureka-server
-            context: eureka-server
-          - service: payment-service
-            context: payment-service
-          - service: frontend
-            context: EcomUI
 
     steps:
       - uses: actions/checkout@v4
@@ -71,4 +57,4 @@ jobs:
           echo "## Deployment images pushed" >> $GITHUB_STEP_SUMMARY
           echo "Registry: ghcr.io/nayandhawan/e-commerce" >> $GITHUB_STEP_SUMMARY
           echo "Tag: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
-          echo "All 8 images pushed to GHCR successfully." >> $GITHUB_STEP_SUMMARY
+          echo "The image was pushed to GHCR." >> $GITHUB_STEP_SUMMARY

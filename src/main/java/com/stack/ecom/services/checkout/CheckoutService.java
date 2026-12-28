@@ -115,7 +115,10 @@ public class CheckoutService {
             throw new ValidationException("This payment has already been processed");
         }
         if (order.getOrderStatus() != OrderStatus.PENDING) throw new PaidButNotPlacedException("this cart was already paid for");
-        if (CartPricing.itemsOf(order).isEmpty() || order.getAmount() * 100 != attempt.getAmountInPaise()) {
+        // The first two catch products that were deleted while the customer was paying
+        if (CartPricing.itemsOf(order).isEmpty()
+                || CartPricing.subtotal(CartPricing.itemsOf(order)) != order.getTotalAmount()
+                || order.getAmount() * 100 != attempt.getAmountInPaise()) {
             throw new PaidButNotPlacedException("the cart changed after payment started");
         }
         CartItems shortItem = stock.reserve(order);

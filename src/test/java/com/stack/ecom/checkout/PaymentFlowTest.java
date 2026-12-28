@@ -32,6 +32,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Only the network call to Razorpay is faked. Signatures are really computed and checked. */
@@ -238,6 +239,21 @@ class PaymentFlowTest extends ShopTestSupport {
 
         verify(gateway, timeout(5000).times(1)).refundInFull(paymentId);
         assertThat(placedOrdersOf(user).size()).isZero();
+    }
+
+    @Test
+    void productDeletedWhilePayingIsRefundedNotLost() throws Exception {
+        User user = newCustomer();
+        Product kept = newProduct(500, 5), deleted = newProduct(300, 5);
+        addToCart(user, kept);
+        addToCart(user, deleted);
+        String orderId = startPayment(user, DELIVERY), paymentId = "pay_" + UUID.randomUUID();
+        asAdmin(delete("/api/admin/products/" + deleted.getId())).andExpect(status().isNoContent());
+
+        placeOrder(user, orderId, paymentId, sign(orderId, paymentId)).andExpect(status().isBadRequest());
+
+        verify(gateway, timeout(5000)).refundInFull(paymentId);
+        as(user, get("/api/customer/cart/" + user.getId())).andExpect(jsonPath("$.amount").value(500));
     }
 
     @Test

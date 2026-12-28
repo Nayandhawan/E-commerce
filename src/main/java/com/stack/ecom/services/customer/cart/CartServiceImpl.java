@@ -83,6 +83,8 @@ public class CartServiceImpl implements CartService {
             empty.setCartItems(Collections.emptyList());
             return empty;
         }
+        // A product may have been deleted since the last change. This read does not save anything.
+        CartPricing.refresh(activeOrder);
         List<CartItemsDto> cartItemsDtoList = activeOrder.getCartItems() != null
                 ? activeOrder.getCartItems().stream().map(CartItems::cartItemsDto).toList()
                 : Collections.emptyList();

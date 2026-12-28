@@ -52,6 +52,9 @@ public class SavedAddressDto {
     public String getCountry() { return country; }
     public void setCountry(String country) { this.country = country; }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("isDefault") // the front end uses this name
+
     public boolean isDefault() { return isDefault; }
+    @com.fasterxml.jackson.annotation.JsonProperty("isDefault")
     public void setDefault(boolean aDefault) { isDefault = aDefault; }
 }

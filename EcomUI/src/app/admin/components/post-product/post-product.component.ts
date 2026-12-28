@@ -57,7 +57,7 @@ export class PostProductComponent {
   addProduct():void {
     if(this.productForm.valid){
       const formData: FormData = new FormData();
-      formData.append('img', this.selectedFile);
+      if (this.selectedFile) formData.append('img', this.selectedFile);
       formData.append('categoryId', this.productForm.get('categoryId').value);
       formData.append('name', this.productForm.get('name').value);
       formData.append('description', this.productForm.get('description').value);

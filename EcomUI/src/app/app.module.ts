@@ -1,4 +1,5 @@
-import { NgModule, isDevMode } from '@angular/core';
+import { UnhandledErrorHandler } from './services/unhandled-error.handler';
+import { ErrorHandler, NgModule, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -41,6 +42,7 @@ import { NotFoundComponent } from './not-found/not-found.component';
   ],
   providers: [
     MessageService,
+    { provide: ErrorHandler, useClass: UnhandledErrorHandler },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
   bootstrap: [AppComponent]
