@@ -47,12 +47,11 @@
 .item-img {
   width: 110px;
   height: 110px;
-  object-fit: contain;
+  object-fit: cover;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   flex-shrink: 0;
-  padding: 6px;
 }
 
 .item-info {
