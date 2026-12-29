@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AuthInterceptor } from './services/interceptors/auth.interceptor';
 import { NotificationService } from './services/notification/notification.service';
+import { SessionService } from './services/auth/session.service';
 import { roleGuard } from './services/auth/role.guard';
 import { errorMessage } from './services/error-message';
 import { UserStorageService } from './services/storage/user-storage.service';
@@ -46,14 +47,49 @@ describe('Session', () => {
     expect(open('ADMIN')).toBe('login page');
   });
 
-  it('signs out when the server says the session has ended', () => {
+  it('renews the token once for requests that fail together, then repeats them', () => {
     logIn('CUSTOMER');
-    TestBed.inject(HttpClient).get('/api/customer/products').subscribe({ error: () => {} });
-    const request = http.expectOne('/api/customer/products');
-    expect(request.request.headers.get('Authorization')).toBe('Bearer token');
-    request.flush('', { status: 401, statusText: 'Unauthorized' });
+    const answers: any[] = [];
+    for (const url of ['/api/a', '/api/b']) TestBed.inject(HttpClient).get(url).subscribe(a => answers.push(a));
+    const requests = ['/api/a', '/api/b'].map(url => http.expectOne(url));
+    expect(requests[0].request.headers.get('Authorization')).toBe('Bearer token');
+    requests.forEach(r => r.flush('', { status: 401, statusText: 'Unauthorized' }));
+    const refresh = http.expectOne(environment.apiUrl + 'api/auth/refresh');
+    expect(refresh.request.withCredentials).toBeTrue();
+    refresh.flush({ userId: 7, role: 'CUSTOMER', token: 'new' });
+    for (const url of ['/api/a', '/api/b']) {
+      const again = http.expectOne(url);
+      expect(again.request.headers.get('Authorization')).toBe('Bearer new');
+      again.flush(url);
+    }
+    expect(answers).toEqual(['/api/a', '/api/b']);
+    expect(UserStorageService.getToken()).toBe('new');
+  });
+
+  it('asks for a new sign-in when the session has ended, and remembers the page', () => {
+    logIn('CUSTOMER');
+    TestBed.inject(HttpClient).get('/api/a').subscribe({ error: () => {} });
+    http.expectOne('/api/a').flush('', { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(environment.apiUrl + 'api/auth/refresh').flush('', { status: 401, statusText: 'Unauthorized' });
     expect(UserStorageService.getToken()).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/customer/my_orders' } });
+  });
+
+  it('shows the shop as a visitor when the session ended there', () => {
+    logIn('CUSTOMER');
+    (Object.getOwnPropertyDescriptor(router, 'url')!.get as jasmine.Spy).and.returnValue('/customer/dashboard');
+    const reload = spyOn(TestBed.inject(SessionService), 'reload');
+    TestBed.inject(SessionService).refresh().subscribe({ error: () => {} });
+    http.expectOne(environment.apiUrl + 'api/auth/refresh').flush('', { status: 401, statusText: 'Unauthorized' });
+    expect(reload).toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('stays signed in when the server cannot be reached', () => {
+    logIn('CUSTOMER');
+    TestBed.inject(SessionService).refresh().subscribe({ error: () => {} });
+    http.expectOne(environment.apiUrl + 'api/auth/refresh').error(new ProgressEvent('offline'));
+    expect(UserStorageService.getToken()).toBe('token');
   });
 
   it('stays signed in when an action is only forbidden', () => {
@@ -61,17 +97,6 @@ describe('Session', () => {
     TestBed.inject(HttpClient).get('/api/admin/orders').subscribe({ error: () => {} });
     http.expectOne('/api/admin/orders').flush('', { status: 403, statusText: 'Forbidden' });
     expect(UserStorageService.getToken()).toBe('token');
-  });
-
-  it('forgets a session that has run out, so the shop opens instead of the login page', () => {
-    const tokenEnding = (when: number) => `x.${btoa(JSON.stringify({ exp: when }))}.x`;
-    logIn('CUSTOMER');
-    localStorage.setItem('ecom-token', tokenEnding(Date.now() / 1000 + 60));
-    UserStorageService.dropExpiredSession();
-    expect(UserStorageService.isCustomerLoggedIn()).toBeTrue();
-    localStorage.setItem('ecom-token', tokenEnding(Date.now() / 1000 - 60));
-    UserStorageService.dropExpiredSession();
-    expect(UserStorageService.isCustomerLoggedIn()).toBeFalse();
   });
 
   it('loads notifications from the configured server', () => {

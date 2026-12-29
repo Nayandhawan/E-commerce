@@ -7,45 +7,53 @@ import com.stack.ecom.dto.UserDto;
 import com.stack.ecom.entity.User;
 import com.stack.ecom.repository.UserRepository;
 import com.stack.ecom.services.auth.AuthService;
+import com.stack.ecom.services.auth.SessionService;
 import com.stack.ecom.dto.PasswordResetRequest;
 import com.stack.ecom.utils.AttemptLimiter;
 import com.stack.ecom.utils.JwtUtil;
+import com.stack.ecom.utils.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.AuthenticationException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Optional;
+import java.time.Duration;
+
 
 @RestController
 public class AuthController {
 
+    private static final String REFRESH_COOKIE = "shopkart_refresh";
+
     private final AuthenticationManager authenticationManager;
-    private final UserDetailsService userDetailsService;
+    private final SessionService sessions;
+    private final SecurityUtils securityUtils;
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
     private final AuthService authService;
     private final AttemptLimiter limiter;
 
     public AuthController(AuthenticationManager authenticationManager,
-                          UserDetailsService userDetailsService,
+                          SessionService sessions,
+                          SecurityUtils securityUtils,
                           UserRepository userRepository,
                           JwtUtil jwtUtil,
                           AuthService authService,
                           AttemptLimiter limiter) {
         this.limiter = limiter;
         this.authenticationManager = authenticationManager;
-        this.userDetailsService = userDetailsService;
+        this.sessions = sessions;
+        this.securityUtils = securityUtils;
         this.userRepository = userRepository;
         this.jwtUtil = jwtUtil;
         this.authService = authService;
@@ -70,21 +78,43 @@ public class AuthController {
         }
         limiter.clear(accountKey);
 
-        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-        Optional<User> optionalUser = userRepository.findFirstByEmail(userDetails.getUsername());
+        User user = userRepository.findFirstByEmail(email).orElseThrow();
+        return signedIn(user, sessions.start(user.getId()), http);
+    }
 
-        if (optionalUser.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+    /** Swaps the refresh cookie for a new access token and a new cookie. */
+    @PostMapping("/api/auth/refresh")
+    public ResponseEntity<LoginResponse> refresh(@CookieValue(name = REFRESH_COOKIE, required = false) String token,
+                                                 HttpServletRequest http) {
+        return sessions.refresh(token)
+                .flatMap(session -> userRepository.findById(session.userId()).map(user -> signedIn(user, session, http)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO, http)).build());
+    }
 
-        User user = optionalUser.get();
-        String jwt = jwtUtil.generateToken(user.getId());
+    @PostMapping("/api/auth/logout")
+    public ResponseEntity<Void> logout(@CookieValue(name = REFRESH_COOKIE, required = false) String token, HttpServletRequest http) {
+        sessions.end(token);
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO, http)).build();
+    }
 
-        LoginResponse body = new LoginResponse(user.getId(), user.getRole().name(), jwt, user.getName(), user.getEmail());
+    @PostMapping("/api/auth/logout-all")
+    public ResponseEntity<Void> logoutEverywhere(HttpServletRequest http) {
+        sessions.endAll(securityUtils.getCurrentUserId());
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO, http)).build();
+    }
 
+    private ResponseEntity<LoginResponse> signedIn(User user, SessionService.Refreshed session, HttpServletRequest http) {
+        String jwt = jwtUtil.generateToken(user.getId(), session.sessionId());
         return ResponseEntity.ok()
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
-                .body(body);
+                .header(HttpHeaders.SET_COOKIE, cookie(session.refreshToken(), SessionService.LIFETIME, http))
+                .body(new LoginResponse(user.getId(), user.getRole().name(), jwt, user.getName(), user.getEmail()));
+    }
+
+    /** Page scripts can't read this cookie, and other sites can't make the browser send it. */
+    private static String cookie(String value, Duration age, HttpServletRequest http) {
+        return ResponseCookie.from(REFRESH_COOKIE, value).path("/api/auth").maxAge(age)
+                .httpOnly(true).secure(http.isSecure()).sameSite("Strict").build().toString();
     }
 
     @PostMapping("/api/auth/signup")

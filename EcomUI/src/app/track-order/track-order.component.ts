@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../services/auth/auth.service';
 
 @Component({
@@ -14,13 +15,15 @@ export class TrackOrderComponent {
   notFound = false;
 
   constructor(private fb: FormBuilder,
-    private authService: AuthService){}
+    private authService: AuthService,
+    private route: ActivatedRoute){}
 
 
     ngOnInit(){
       this.searchOrderForm = this.fb.group({
-        trackingId: [null ,[Validators.required]]
-      })
+        trackingId: [this.route.snapshot.queryParams['id'] ?? null, [Validators.required]]
+      });
+      if (this.searchOrderForm.valid) this.submitForm();
     }
 
     submitForm(){

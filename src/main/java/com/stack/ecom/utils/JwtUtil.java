@@ -13,16 +13,20 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
+    /** The claim that ties a token to a session, so logging out ends it at once. */
+    public static final String SESSION = "sid";
+
     @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${jwt.expiration:86400000}")
+    @Value("${jwt.expiration:900000}")
     private long expiration;
 
     /** The subject is the user id, because an email address can change hands. */
-    public String generateToken(Long userId) {
+    public String generateToken(Long userId, Long sessionId) {
         return Jwts.builder()
                 .subject(userId.toString())
+                .claim(SESSION, sessionId)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSignKey())

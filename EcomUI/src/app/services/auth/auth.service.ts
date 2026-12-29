@@ -21,7 +21,7 @@ export class AuthService {
   login(username: string, password: string): any {
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     const body = { username, password };
-    return this.http.post<any>(`${environment.apiUrl}api/auth/login`, body, { headers }).pipe(
+    return this.http.post<any>(`${environment.apiUrl}api/auth/login`, body, { headers, withCredentials: true }).pipe(
       map((res) => {
         if (res && res.token) {
           this.userStorageService.saveToken(res.token);

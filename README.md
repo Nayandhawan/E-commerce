@@ -117,11 +117,11 @@ Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout
 ## 🧪 Tests
 
 ```bash
-./mvnw test                                                      # 41 server tests, no database needed
-cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 16 front end tests
+./mvnw test                                                      # 50 server tests, no database needed
+cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 18 front end tests
 ```
 
-CI also runs the server tests on real MySQL with the real migrations. It then starts the Docker image, fills it with demo data and calls all 74 API endpoints with [`scripts/smoke_test.py`](scripts/smoke_test.py).
+CI also runs the server tests on real MySQL with the real migrations. It then starts the Docker image, fills it with demo data and calls all 77 API endpoints with [`scripts/smoke_test.py`](scripts/smoke_test.py).
 
 ## 🗂 Project layout
 

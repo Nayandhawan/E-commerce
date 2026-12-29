@@ -2,6 +2,7 @@ package com.stack.ecom.services.jwt;
 
 import com.stack.ecom.entity.User;
 import com.stack.ecom.repository.UserRepository;
+import com.stack.ecom.services.auth.SessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -20,6 +21,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private SessionService sessions;
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Optional<User> optionalUser = userRepository.findFirstByEmail(username);
@@ -30,8 +34,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return toUserDetails(optionalUser.get());
     }
 
-    /** Empty if the user is gone or has reset their password since the token was issued. */
-    public Optional<UserDetails> loadForToken(Long userId, java.util.Date issuedAt) {
+    /** Empty if the user is gone, has logged out, or has reset their password since the token was issued. */
+    public Optional<UserDetails> loadForToken(Long userId, Long sessionId, java.util.Date issuedAt) {
+        if (!sessions.isActive(sessionId, userId)) return Optional.empty();
         return userRepository.findById(userId)
                 .filter(u -> u.getTokensValidFrom() == null || !issuedAt.before(u.getTokensValidFrom()))
                 .map(this::toUserDetails);

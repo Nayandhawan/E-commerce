@@ -143,3 +143,5 @@
   &:hover:not(:disabled) { background: var(--primary-h); }
   &:disabled { opacity: .5; cursor: default; }
 }
+
+@media (max-width: 580px) { .variant-add-btn { min-width: 44px; min-height: 44px; justify-content: center; } }

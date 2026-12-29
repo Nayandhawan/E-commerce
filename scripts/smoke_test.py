@@ -22,7 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 failures, called = [], set()
 
 
-def call(expected, method, path, body=None, token=None, form=None):
+cookies = {}  # filled from the latest answer that set one
+
+
+def call(expected, method, path, body=None, token=None, form=None, cookie=None):
     headers, data = {}, None
     if form is not None:
         boundary, parts = uuid.uuid4().hex, []
@@ -38,11 +41,15 @@ def call(expected, method, path, body=None, token=None, form=None):
         data, headers["Content-Type"] = json.dumps(body).encode(), "application/json"
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    if cookie is not None:
+        headers["Cookie"] = f"shopkart_refresh={cookie}"
     try:
         with urllib.request.urlopen(urllib.request.Request(BASE + path, data, headers, method=method)) as r:
-            status, raw = r.status, r.read()
+            status, raw, sent = r.status, r.read(), r.headers.get("Set-Cookie", "")
     except urllib.error.HTTPError as e:
-        status, raw = e.code, e.read()
+        status, raw, sent = e.code, e.read(), ""
+    if sent.startswith("shopkart_refresh="):
+        cookies["refresh"] = sent.split(";")[0].split("=", 1)[1]
     called.add((method, path.split("?")[0]))
     if status != expected:
         failures.append(f"{method} {path}: expected {expected}, got {status} {raw[:150]!r}")
@@ -80,6 +87,9 @@ call(401, "GET", "/actuator/metrics")
 for private in ("/api/customer/cart/1", "/api/admin/orders", "/api/customer/coupons"):
     call(401, "GET", private)
 call(401, "POST", "/api/customer/cart/merge", [])
+call(401, "POST", "/api/auth/refresh")
+call(401, "POST", "/api/auth/logout-all")
+call(204, "POST", "/api/auth/logout")
 call(400, "POST", "/api/auth/signup", {"name": "A", "email": "nope", "password": "x"})
 call(401, "POST", "/api/auth/login", {"username": "nobody@example.com", "password": "wrong-password"})
 call(400, "POST", "/api/auth/login", {})
@@ -145,6 +155,14 @@ call(400, "PATCH", "/api/admin/orders/999999/return?action=approve", {}, admin)
 call(200, "POST", "/api/admin/migrate-images", {}, admin)
 
 # ── Customer: browsing ──────────────────────────────────────────────────────
+old_user, old_token, _ = customer()
+renewed = call(200, "POST", "/api/auth/refresh", cookie=cookies["refresh"])["token"]
+call(200, "GET", f"/api/customer/profile/{old_user}", token=renewed)
+call(204, "POST", "/api/auth/logout", cookie=cookies["refresh"])
+call(401, "GET", f"/api/customer/profile/{old_user}", token=renewed)
+old_user, old_token, _ = customer()
+call(204, "POST", "/api/auth/logout-all", token=old_token)
+call(401, "GET", f"/api/customer/profile/{old_user}", token=old_token)
 uid, token, email = customer()
 other, other_token, _ = customer()
 call(403, "GET", "/api/admin/orders", token=token)

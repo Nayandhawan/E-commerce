@@ -24,14 +24,6 @@ export class UserStorageService {
     return localStorage.getItem(TOKEN);
   }
 
-  static setRefreshToken(token: string) {
-    localStorage.setItem('refreshToken', token);
-  }
-
-  static getRefreshToken() {
-    return localStorage.getItem('refreshToken');
-  }
-
   static setToken(token: string): void {
     localStorage.setItem(TOKEN, token);
   }
@@ -66,18 +58,6 @@ export class UserStorageService {
     if (!this.getToken()) return false;
     const role: string = this.getUserRole();
     return role == 'CUSTOMER';
-  }
-
-  /** So someone returning days later sees the shop, not a login page. */
-  static dropExpiredSession(): void {
-    const token = this.getToken();
-    if (!token) return;
-    try {
-      const { exp } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      if (exp * 1000 < Date.now()) this.signOut();
-    } catch {
-      this.signOut();
-    }
   }
 
   static signOut(): void{

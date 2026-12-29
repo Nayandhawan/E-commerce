@@ -1,5 +1,5 @@
 import { errorMessage } from '../../../services/error-message';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
@@ -46,12 +46,16 @@ const CAT_ICONS: Record<string, string> = {
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent implements OnInit, OnDestroy {
+export class DashboardComponent implements OnInit {
 
   allProducts: any[] = [];
   products: any[] = [];
   categories: string[] = [];
-  selectedCategory = 'All';
+  readonly HOME = '';
+  selectedCategory = this.HOME;
+  shelves: { name: string; products: any[]; lowestPrice: number }[] = [];
+  banners: DashboardComponent['shelves'] = [];
+  get showHome(): boolean { return this.selectedCategory === this.HOME; }
   searchProductForm!: FormGroup;
   wishlistedIds$: Observable<number[]>;
   private _wishlistedIds: number[] = [];
@@ -81,8 +85,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   addedProductName = '';
   compareItems$: Observable<any[]>;
   cartQtyMap: Record<number, number> = {};
-  flashCountdown = '';
-  private countdownTimer: any;
 
   constructor(
     private customerService: CustomerService,
@@ -109,7 +111,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
     this.loadRecentlyViewed();
     this.loadSearchHistory();
-    this.startFlashCountdown();
 
     this.searchProductForm.get('title')!.valueChanges.subscribe(val => {
       if (val && val.length >= 2) {
@@ -203,6 +204,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
         const prices = this.allProducts.map(p => p.price ?? 0).filter(v => v > 0);
         this.maxPriceLimit = prices.length > 0 ? Math.max(...prices) : 100000;
         this.maxPrice = this.maxPriceLimit;
+        this.shelves = this.categories.map(name => {
+          const products = this.allProducts.filter(p => p.categoryName === name);
+          return { name, products, lowestPrice: Math.min(...products.map(p => p.price ?? Infinity)) };
+        });
+        this.banners = this.shelves.slice(0, 3);
         this.applyFilter();
         this.productsLoading = false;
       },
@@ -223,6 +229,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.selectedCategory = cat;
     this.currentPage = 1;
     this.applyFilter();
+    window.scrollTo({ top: 0 });
   }
 
   setSortBy(sort: string) {
@@ -240,7 +247,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   applyFilter() {
-    let filtered = this.selectedCategory === 'All'
+    let filtered = this.selectedCategory === 'All' || this.showHome
       ? [...this.allProducts]
       : this.allProducts.filter(p => p.categoryName === this.selectedCategory);
 
@@ -284,6 +291,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   clearSearch() {
     this.searchProductForm.reset();
+    this.selectedCategory = this.HOME;
     this.getAllProducts();
   }
 
@@ -323,25 +331,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   goToCart() { this.showAddedDialog = false; this.router.navigateByUrl('/customer/cart'); }
   continueShopping() { this.showAddedDialog = false; }
-
-  ngOnDestroy() {
-    if (this.countdownTimer) clearInterval(this.countdownTimer);
-  }
-
-  private startFlashCountdown() {
-    const tick = () => {
-      const now = new Date();
-      const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      const diff = midnight.getTime() - now.getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      this.flashCountdown = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    };
-    tick();
-    this.countdownTimer = setInterval(tick, 1000);
-  }
 
   getCatIcon(cat: string): string {
     const key = cat.toLowerCase().split(' ')[0];

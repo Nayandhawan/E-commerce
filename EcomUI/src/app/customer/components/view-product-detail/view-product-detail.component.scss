@@ -1,13 +1,7 @@
 /* ── Product Hero ── */
 .product-hero {
   display: grid;
-  grid-template-columns: 420px 1fr;
-}
-
-.hero-img-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  grid-template-columns: 420px minmax(0, 1fr);
   gap: 32px;
   background: var(--bg-card);
   border-radius: var(--radius-lg);
@@ -17,8 +11,15 @@
   margin-bottom: 24px;
 }
 
+.hero-img-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
 @media (max-width: 768px) {
-  .product-hero { grid-template-columns: 1fr; }
+  .product-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; }
 }
 
 .hero-img-wrap {
@@ -504,4 +505,12 @@
   margin: 0;
   padding-left: 22px;
   line-height: 1.5;
+}
+
+@media (max-width: 580px) {
+  .hero-img-wrap { padding: 12px; }
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero-actions .btn-cart { grid-column: 1 / -1; }
+  .hero-actions button { justify-content: center; min-height: 46px; }
+  .variant-chip { min-height: 40px; }
 }

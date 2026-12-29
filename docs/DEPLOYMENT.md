@@ -31,7 +31,7 @@ The live shop runs on one $7 a month server: 1 GB of memory, Ubuntu 24.04. Three
    ssh -i <key> ubuntu@<ip>
    cd shopkart && ./setup.sh you@example.com
    ```
-   It adds swap, installs Docker, creates random passwords in `.env`, starts the shop and schedules nightly backups.
+   It adds swap, installs Docker, creates random passwords in `.env`, starts the shop, and schedules nightly backups and automatic updates.
    Without a domain, the shop uses a free [sslip.io](https://sslip.io) address based on its IP.
 4. Run `./configure.sh` to add the Razorpay keys, the Gmail app password and, later, your own domain.
 5. Read the first admin password with `grep ADMIN_PASSWORD .env`, sign in, then choose your own through **Forgot password** on the login page. That needs email to be set up.
@@ -47,14 +47,17 @@ Run these on the server, in `~/shopkart`.
 
 | Job | Command |
 |---|---|
-| Install the newest version | `./update.sh` |
+| Install the newest version now | `./update.sh` |
+| See past updates | `cat update.log` |
 | Back up now | `./backup.sh` |
 | Restore a backup | `./restore.sh backups/<file>.tar.gz` |
 | Read the logs | `sudo docker compose logs --tail 100 app` |
 | Check memory | `sudo docker stats --no-stream` |
 
-- **Updates** never install themselves. Merging to `main` builds a new image, and `update.sh` installs it. It backs up first, and returns to the old version if the new one doesn't start.
-- **Backups** run nightly and the last 7 are kept on the server. They hold customer data, and they disappear with the server, so copy one to your own computer regularly:
+- **Updates** install themselves. Merging to `main` builds a new image in about 3 minutes, and the server looks for one every 5 minutes. It backs up first. If the new version doesn't start, it returns to the old one and doesn't try that version again. The shop is offline for under a minute during an update.
+- **To pause updates**, put a `#` in front of the `update.sh` line in `/etc/cron.d/shopkart`.
+- **Changes to the scripts in `deploy/`** are not installed this way. Copy the folder over again and run `./setup.sh`, which keeps your settings.
+- **Backups** run nightly and the last 14 are kept on the server. They hold customer data, and they disappear with the server, so copy one to your own computer regularly:
   ```bash
   scp -i <key> 'ubuntu@<ip>:shopkart/backups/*.tar.gz' <a private folder>
   ```

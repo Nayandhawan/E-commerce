@@ -11,7 +11,7 @@
     [rows]="15"
     [rowsPerPageOptions]="[10,15,25,50]"
     [globalFilterFields]="['name','email','city']"
-    styleClass="p-datatable-sm"
+    styleClass="p-datatable-sm stack-table"
     responsiveLayout="scroll"
     #dt>
 
@@ -40,22 +40,22 @@
 
     <ng-template pTemplate="body" let-c>
       <tr>
-        <td style="color:var(--text-muted);font-size:.8rem">#{{ c.id }}</td>
-        <td>
+        <td style="color:var(--text-muted);font-size:.8rem"><span class="p-column-title">ID</span>#{{ c.id }}</td>
+        <td><span class="p-column-title">Name</span>
           <div class="cust-name-cell">
             <div class="cust-avatar">{{ (c.name || '?')[0].toUpperCase() }}</div>
             <span>{{ c.name || '—' }}</span>
           </div>
         </td>
-        <td style="font-size:.83rem;color:var(--text-muted)">{{ c.email }}</td>
-        <td style="font-size:.83rem">{{ c.phone || '—' }}</td>
-        <td style="font-size:.83rem">{{ c.city || '—' }}</td>
-        <td style="text-align:right">
+        <td style="font-size:.83rem;color:var(--text-muted)"><span class="p-column-title">Email</span>{{ c.email }}</td>
+        <td style="font-size:.83rem"><span class="p-column-title">Phone</span>{{ c.phone || '—' }}</td>
+        <td style="font-size:.83rem"><span class="p-column-title">City</span>{{ c.city || '—' }}</td>
+        <td style="text-align:right"><span class="p-column-title">Orders</span>
           <p-tag [value]="c.orderCount.toString()"
                  [severity]="c.orderCount === 0 ? 'secondary' : c.orderCount >= 5 ? 'success' : 'info'">
           </p-tag>
         </td>
-        <td style="text-align:right;font-family:var(--font-mono);font-weight:600">
+        <td style="text-align:right;font-family:var(--font-mono);font-weight:600"><span class="p-column-title">Total Spent</span>
           ₹{{ c.totalSpent | number }}
         </td>
       </tr>

@@ -16,10 +16,6 @@
         <lucide-angular name="shopping-bag" [size]="18" strokeWidth="1.5"></lucide-angular>
         <span>Shop</span>
       </a>
-      <a class="sk-icon-link" routerLink="/order" routerLinkActive="active">
-        <lucide-angular name="truck" [size]="18" strokeWidth="1.5"></lucide-angular>
-        <span>Track</span>
-      </a>
       <a class="sk-icon-link" routerLink="/customer/cart" routerLinkActive="active">
         <div class="sk-icon-wrap">
           <lucide-angular name="shopping-cart" [size]="18" strokeWidth="1.5"></lucide-angular>
@@ -32,14 +28,8 @@
     </nav>
 
     <!-- Admin Nav -->
-    <nav class="sk-nav admin-nav" *ngIf="isAdminLoggedIn">
-      <a class="sk-link" routerLink="/admin/dashboard"    routerLinkActive="active">Dashboard</a>
-      <a class="sk-link" routerLink="/admin/analytics"    routerLinkActive="active">Analytics</a>
-      <a class="sk-link" routerLink="/admin/category"     routerLinkActive="active">Category</a>
-      <a class="sk-link" routerLink="/admin/product"      routerLinkActive="active">Products</a>
-      <a class="sk-link" routerLink="/admin/orders"       routerLinkActive="active">Orders</a>
-      <a class="sk-link" routerLink="/admin/customers"   routerLinkActive="active">Customers</a>
-      <a class="sk-link" routerLink="/admin/coupons" routerLinkActive="active">Coupons</a>
+    <nav class="sk-nav admin-nav sk-nav--admin" *ngIf="isAdminLoggedIn">
+      <a class="sk-link" *ngFor="let link of adminLinks" [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
       <button class="sk-btn-ghost" (click)="logout()">
         <lucide-angular name="log-out" [size]="14" strokeWidth="2"></lucide-angular> Logout
       </button>
@@ -101,6 +91,9 @@
           <button class="sk-user__item" (click)="openProfile()">
             <lucide-angular name="user" [size]="14" strokeWidth="2"></lucide-angular> Profile
           </button>
+          <a class="sk-user__item" routerLink="/order">
+            <lucide-angular name="truck" [size]="14" strokeWidth="2"></lucide-angular> Track order
+          </a>
           <div class="sk-user__sep"></div>
           <button class="sk-user__item danger" (click)="logout()">
             <lucide-angular name="log-out" [size]="14" strokeWidth="2"></lucide-angular> Logout
@@ -109,8 +102,8 @@
       </div>
     </nav>
 
-    <!-- Hamburger (mobile customer) -->
-    <button class="sk-hamburger" *ngIf="isCustomerLoggedIn" (click)="mobileMenuOpen=!mobileMenuOpen"
+    <!-- Menu button on small screens -->
+    <button class="sk-hamburger" *ngIf="isCustomerLoggedIn || isAdminLoggedIn" [class.sk-hamburger--admin]="isAdminLoggedIn" (click)="mobileMenuOpen=!mobileMenuOpen"
             [attr.aria-label]="mobileMenuOpen ? 'Close menu' : 'Open menu'">
       <lucide-angular [name]="mobileMenuOpen ? 'x' : 'menu'" [size]="22" strokeWidth="2"></lucide-angular>
     </button>
@@ -144,6 +137,18 @@
   <a class="sk-mobile-link" routerLink="/customer/profile" (click)="closeMobileMenu()">
     <lucide-angular name="user" [size]="18" strokeWidth="1.5"></lucide-angular> Profile
   </a>
+  <a class="sk-mobile-link" routerLink="/order" routerLinkActive="active" (click)="closeMobileMenu()">
+    <lucide-angular name="truck" [size]="18" strokeWidth="1.5"></lucide-angular> Track order
+  </a>
+  <button class="sk-mobile-link sk-mobile-link--danger" (click)="logout()">
+    <lucide-angular name="log-out" [size]="18" strokeWidth="1.5"></lucide-angular> Logout
+  </button>
+</nav>
+
+<nav class="sk-mobile-nav" [class.open]="mobileMenuOpen" *ngIf="isAdminLoggedIn">
+  <a class="sk-mobile-link" *ngFor="let link of adminLinks" [routerLink]="link.path" routerLinkActive="active" (click)="closeMobileMenu()">
+    {{ link.label }}
+  </a>
   <button class="sk-mobile-link sk-mobile-link--danger" (click)="logout()">
     <lucide-angular name="log-out" [size]="18" strokeWidth="1.5"></lucide-angular> Logout
   </button>
@@ -169,11 +174,11 @@
         <h4>Account</h4>
         <a routerLink="/customer/my_orders">My Orders</a>
         <a routerLink="/customer/profile">Profile</a>
-        <a routerLink="/login">Sign In</a>
+        <a routerLink="/login" *ngIf="!isCustomerLoggedIn">Sign In</a>
       </div>
       <div class="footer-col">
         <h4>Help</h4>
-        <a routerLink="/order">Track Order</a>
+        <a routerLink="/order" *ngIf="isCustomerLoggedIn">Track Order</a>
         <span>Returns &amp; Refunds</span>
         <span>Contact Support</span>
       </div>
