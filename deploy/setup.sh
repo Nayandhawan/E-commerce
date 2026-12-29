@@ -52,8 +52,12 @@ echo "Starting the shop..."
 sudo docker compose pull -q
 sudo docker compose up -d --wait --wait-timeout 420
 
-# Back up every night at 02:30 server time
-echo "30 2 * * * $USER cd $PWD && ./backup.sh >> backup.log 2>&1" | sudo tee /etc/cron.d/shopkart-backup >/dev/null
+# Back up every night at 02:30 server time, and look for a new version every 5 minutes
+sudo tee /etc/cron.d/shopkart >/dev/null <<EOF
+30 2 * * * $USER cd $PWD && ./backup.sh >> backup.log 2>&1
+*/5 * * * * $USER cd $PWD && ./update.sh --if-new >> update.log 2>&1
+EOF
+sudo rm -f /etc/cron.d/shopkart-backup
 
 . ./.env
 echo

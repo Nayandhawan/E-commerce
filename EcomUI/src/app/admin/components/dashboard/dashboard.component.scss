@@ -55,6 +55,9 @@
   gap: 0;
   margin-bottom: 1.5rem;
   border-bottom: 2px solid var(--border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
 
 .filter-tab {
@@ -222,4 +225,12 @@
   color: #6366f1; font-weight: 600; cursor: pointer;
   font-size: inherit;
   &:hover { text-decoration: underline; }
+}
+
+@media (max-width: 580px) {
+  .stat-tile { padding: .75rem; gap: .6rem; .stat-value { font-size: 1.4rem; } }
+  .filter-tab { min-height: 44px; }
+  .stock-edit-trigger, .quick-btn, .stock-save-btn, .stock-cancel-btn { min-height: 40px; padding: 0 14px; font-size: 12px; }
+  .stock-input { min-height: 40px; }
+  .action-btn { min-height: 44px; }
 }

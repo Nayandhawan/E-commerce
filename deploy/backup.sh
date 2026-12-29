@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Saves the database and uploaded pictures to backups/, keeping the last 7.
+# Saves the database and uploaded pictures to backups/, keeping the last 14.
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
@@ -16,5 +16,5 @@ sudo docker compose exec -T app tar -cf - -C /app/uploads . > "$tmp/uploads.tar"
 
 tar -czf "$name.tmp" -C "$tmp" database.sql uploads.tar
 mv "$name.tmp" "$name.tar.gz"
-ls -1t backups/shopkart-*.tar.gz | tail -n +8 | xargs -r rm --
+ls -1t backups/shopkart-*.tar.gz | tail -n +15 | xargs -r rm --
 echo "$(date -u +%FT%TZ) saved $name.tar.gz ($(du -h "$name.tar.gz" | cut -f1))"

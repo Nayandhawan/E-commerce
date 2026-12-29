@@ -334,3 +334,11 @@
 
   input[type="checkbox"] { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
 }
+
+.pf-header > div:last-child { min-width: 0; }
+.pf-subtitle { overflow-wrap: anywhere; }
+@media (max-width: 580px) { .pf-header { padding: 16px; } }
+
+@media (max-width: 760px) {
+  .pf-nav-item { flex: 1 1 0; width: auto; min-width: 0; min-height: 56px; padding: 8px 4px; text-align: center; }
+}

@@ -6,7 +6,8 @@
   align-items: start;
 
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    .coupon-form-card { position: static; }
   }
 }
 
@@ -386,4 +387,9 @@ div.p-selectbutton.coupon-type-btn {
 
   h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin: .75rem 0 .4rem; }
   p  { font-size: .85rem; margin: 0; }
+}
+
+@media (max-width: 580px) {
+  .coupon-form-card .form-body, .coupon-panel .coupon-panel-body { padding: 1rem; }
+  .cf-btn, .coupon-select { height: 44px; }
 }

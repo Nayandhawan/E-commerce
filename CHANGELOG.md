@@ -4,6 +4,7 @@
 
 ### Added
 - Scripts in `deploy/` that set up, update, back up and restore the shop on one small AWS Lightsail server, with automatic HTTPS.
+- The server installs new versions by itself, and returns to the old one if a version does not start.
 - Visitors can browse, search and fill a cart before signing in. The cart then moves into their account.
 - A log message when a webhook call is rejected, so a wrong secret is easy to spot.
 
@@ -16,6 +17,7 @@
 ### Fixed
 - Pop-up messages covered the Cart and Sign in buttons.
 - Clicking a related product changed the address but not the product.
+- On phones: the cart, payment form, orders and admin pages were cut off, Add to Cart needed a mouse, and iPhones zoomed in on every text box.
 - The cart count in the header was missing after a reload and didn't change on product pages.
 
 ## [1.0.0] - 2026-12-28

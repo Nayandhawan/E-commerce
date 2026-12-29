@@ -37,6 +37,15 @@ export class AppComponent {
   userInitial = '';
 
   cartCount = 0;
+  readonly adminLinks = [
+    { path: '/admin/dashboard', label: 'Dashboard' },
+    { path: '/admin/analytics', label: 'Analytics' },
+    { path: '/admin/category', label: 'Category' },
+    { path: '/admin/product', label: 'Products' },
+    { path: '/admin/orders', label: 'Orders' },
+    { path: '/admin/customers', label: 'Customers' },
+    { path: '/admin/coupons', label: 'Coupons' },
+  ];
 
   constructor(private router: Router, public notifService: NotificationService, private store: Store) {
     UserStorageService.dropExpiredSession();

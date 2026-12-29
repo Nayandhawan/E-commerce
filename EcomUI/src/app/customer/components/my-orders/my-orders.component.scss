@@ -119,6 +119,7 @@
   border-top: 1px solid var(--border);
   background: var(--bg-elevated);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -451,4 +452,10 @@
   font-weight: 600;
   text-decoration: none;
   &:hover { background: var(--primary-h); }
+}
+
+@media (max-width: 580px) {
+  .order-footer { padding: 12px; }
+  .order-footer:empty { display: none; }
+  .order-footer > * { flex: 1 1 auto; justify-content: center; min-height: 44px; margin: 0 !important; white-space: nowrap; }
 }

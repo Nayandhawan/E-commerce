@@ -1,3 +1,5 @@
 .env
 backups/
-backup.log
+*.log
+.update.lock
+.failed-version
