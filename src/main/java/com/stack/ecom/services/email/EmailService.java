@@ -25,21 +25,21 @@ public class EmailService {
     private JavaMailSender mailSender;
 
     @Async
-    public void sendShippingNotification(String toEmail, String customerName, Order order) {
+    public void sendShippingNotification(String toEmail, String customerName, Order order, String items) {
         if (mailSender == null || toEmail == null || toEmail.isBlank()) return;
         try {
             MimeMessage msg = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(msg, true, "UTF-8");
             helper.setTo(toEmail);
-            helper.setSubject("Your order #" + order.getId() + " has been shipped! — ShopKart");
-            helper.setText(buildShippingHtml(customerName, order), true);
+            helper.setSubject("Shipped: " + items + " — ShopKart");
+            helper.setText(buildShippingHtml(customerName, order, items), true);
             mailSender.send(msg);
         } catch (MessagingException | RuntimeException e) {
             log.error("Failed to send email to {}: {}", toEmail, e.getMessage());
         }
     }
 
-    private String buildShippingHtml(String name, Order order) {
+    private String buildShippingHtml(String name, Order order, String items) {
         String tracking = order.getTrackingId() != null ? order.getTrackingId().toString() : "—";
         String address = order.getAddress() != null ? order.getAddress() : "—";
 
@@ -57,6 +57,7 @@ public class EmailService {
                   <p style="margin:0 0 24px;color:#555;font-size:14px">Hi %s, great news — your order has been shipped and is heading to you.</p>
                   <div style="background:#f9f9f9;border-radius:8px;padding:20px;margin-bottom:24px">
                     <table style="width:100%%;border-collapse:collapse;font-size:13px">
+                      <tr><td style="color:#777;padding:5px 0">Items</td><td style="text-align:right;font-weight:700;color:#111">%s</td></tr>
                       <tr><td style="color:#777;padding:5px 0">Order ID</td><td style="text-align:right;font-weight:700;color:#111">#%s</td></tr>
                       <tr><td style="color:#777;padding:5px 0">Tracking ID</td><td style="text-align:right;color:#111;font-size:11px;font-family:monospace">%s</td></tr>
                       <tr><td style="color:#777;padding:5px 0">Delivering To</td><td style="text-align:right;color:#111">%s</td></tr>
@@ -70,25 +71,25 @@ public class EmailService {
               </div>
             </body>
             </html>
-            """.formatted(HtmlUtils.htmlEscape(name), order.getId(), tracking, HtmlUtils.htmlEscape(address));
+            """.formatted(HtmlUtils.htmlEscape(name), HtmlUtils.htmlEscape(items), order.getId(), tracking, HtmlUtils.htmlEscape(address));
     }
 
     @Async
-    public void sendOrderConfirmation(String toEmail, String customerName, Order order) {
+    public void sendOrderConfirmation(String toEmail, String customerName, Order order, String items) {
         if (mailSender == null || toEmail == null || toEmail.isBlank()) return;
         try {
             MimeMessage msg = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(msg, true, "UTF-8");
             helper.setTo(toEmail);
-            helper.setSubject("Order Confirmed! #" + order.getId() + " — ShopKart");
-            helper.setText(buildHtml(customerName, order), true);
+            helper.setSubject("Order confirmed: " + items + " — ShopKart");
+            helper.setText(buildHtml(customerName, order, items), true);
             mailSender.send(msg);
         } catch (MessagingException | RuntimeException e) {
             log.error("Failed to send email to {}: {}", toEmail, e.getMessage());
         }
     }
 
-    private String buildHtml(String name, Order order) {
+    private String buildHtml(String name, Order order, String items) {
         String date = order.getDate() != null
             ? new SimpleDateFormat("dd MMM yyyy").format(order.getDate()) : "—";
         String amount = "₹" + NumberFormat.getNumberInstance(new Locale("en", "IN")).format(order.getAmount());
@@ -109,6 +110,7 @@ public class EmailService {
                   <p style="margin:0 0 24px;color:#555;font-size:14px">Hi %s, your order has been placed successfully.</p>
                   <div style="background:#f9f9f9;border-radius:8px;padding:20px;margin-bottom:24px">
                     <table style="width:100%%;border-collapse:collapse;font-size:13px">
+                      <tr><td style="color:#777;padding:5px 0">Items</td><td style="text-align:right;font-weight:700;color:#111">%s</td></tr>
                       <tr><td style="color:#777;padding:5px 0">Order ID</td><td style="text-align:right;font-weight:700;color:#111">#%s</td></tr>
                       <tr><td style="color:#777;padding:5px 0">Date</td><td style="text-align:right;color:#111">%s</td></tr>
                       <tr><td style="color:#777;padding:5px 0">Tracking ID</td><td style="text-align:right;color:#111;font-size:11px;font-family:monospace">%s</td></tr>
@@ -127,6 +129,6 @@ public class EmailService {
               </div>
             </body>
             </html>
-            """.formatted(HtmlUtils.htmlEscape(name), order.getId(), date, tracking, HtmlUtils.htmlEscape(address), amount);
+            """.formatted(HtmlUtils.htmlEscape(name), HtmlUtils.htmlEscape(items), order.getId(), date, tracking, HtmlUtils.htmlEscape(address), amount);
     }
 }

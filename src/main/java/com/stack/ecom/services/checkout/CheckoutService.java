@@ -132,8 +132,8 @@ public class CheckoutService {
 
         User user = order.getUser();
         orders.save(Order.emptyCartFor(user));
-        notifications.create(user.getId(), "Your order #" + order.getId() + " has been placed successfully!");
-        emails.sendOrderConfirmation(user.getEmail(), user.getName(), order);
+        notifications.create(user.getId(), "Order placed: " + CartPricing.describe(order));
+        emails.sendOrderConfirmation(user.getEmail(), user.getName(), order, CartPricing.describe(order));
         return order.getOrderDto();
     }
 }
