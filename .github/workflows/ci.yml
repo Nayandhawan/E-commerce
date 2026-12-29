@@ -53,11 +53,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DOMAIN: shop.example.com
+      REDIRECT_DOMAINS: www.shop.example.com old.example.com
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck -S warning -e SC2024 deploy/*.sh
       - run: touch deploy/.env && docker compose -f deploy/docker-compose.yml config --quiet
-      - run: docker run --rm -e DOMAIN -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+      - run: docker run --rm -e DOMAIN -e REDIRECT_DOMAINS -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
 
   # ── The image that gets deployed, started against an empty database ────────
   docker:
@@ -106,6 +107,6 @@ jobs:
   ci-success:
     name: CI passed
     runs-on: ubuntu-latest
-    needs: [test-app, docker, build-frontend]
+    needs: [test-app, deploy-files, docker, build-frontend]
     steps:
       - run: echo "All builds passed"
