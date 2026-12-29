@@ -23,11 +23,21 @@ ask() { # ask <setting> <question> [secret]
   printf '%s' "$new" > .env
 }
 
+. ./.env
+old_domain="$DOMAIN"
+
 ask RAZORPAY_KEY_ID     "Razorpay key ID (starts with rzp_test_)"
 ask RAZORPAY_KEY_SECRET "Razorpay key secret" secret
 ask MAIL_USERNAME       "Gmail address that sends the shop's emails"
 ask MAIL_PASSWORD       "Gmail app password (not your normal password)" secret
-ask DOMAIN              "Domain name, once it points to this server"
+ask DOMAIN              "Domain name without www, once it and www both point to this server"
+
+. ./.env
+if [ "$DOMAIN" != "$old_domain" ]; then
+  # Links to the old address keep working
+  sed -i '/^REDIRECT_DOMAINS=/d' .env
+  echo "REDIRECT_DOMAINS='www.$DOMAIN $old_domain'" >> .env
+fi
 
 sudo docker compose up -d --wait --wait-timeout 420
 . ./.env

@@ -41,6 +41,14 @@ The live shop runs on one $7 a month server: 1 GB of memory, Ubuntu 24.04. Three
    ADMIN_EMAIL=you@example.com python3 scripts/seed_demo.py https://<your-domain>
    ```
 
+### Your own domain
+
+1. Where you bought the domain, delete any parking records, then add two **A** records with the server's static IP: one with an empty host, one for `www`.
+2. When both names show that IP (`dig +short <your-domain>`), run `./configure.sh` and type the domain without `www`. Press Enter to skip the other questions.
+3. Change the webhook address in the Razorpay dashboard to the one it prints.
+
+Caddy gets the HTTPS certificates itself. `www` and the old address then forward to the new one.
+
 ### Everyday jobs
 
 Run these on the server, in `~/shopkart`.

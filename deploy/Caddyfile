@@ -20,3 +20,16 @@
 		lb_try_duration 20s
 	}
 }
+
+# www and any earlier address send visitors to the main one
+{$REDIRECT_DOMAINS} {
+	# A redirect would lose Razorpay's message, so pass it straight on
+	handle /api/payment/webhook {
+		reverse_proxy app:8080 {
+			lb_try_duration 20s
+		}
+	}
+	handle {
+		redir https://{$DOMAIN}{uri} permanent
+	}
+}
