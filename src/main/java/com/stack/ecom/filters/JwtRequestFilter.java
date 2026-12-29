@@ -39,7 +39,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
                 Claims claims = jwtUtil.parse(authHeader.substring(7));
-                userDetailsService.loadForToken(Long.valueOf(claims.getSubject()), claims.getIssuedAt()).ifPresent(user -> {
+                userDetailsService.loadForToken(Long.valueOf(claims.getSubject()), claims.get(JwtUtil.SESSION, Long.class), claims.getIssuedAt()).ifPresent(user -> {
                     var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);

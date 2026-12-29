@@ -21,10 +21,7 @@
         </div>
 
         <div class="field">
-          <div class="field__row">
-            <label for="password">Password</label>
-            <button type="button" class="text-btn" (click)="openForgotPassword()">Forgot password?</button>
-          </div>
+          <label for="password">Password</label>
           <div class="field__reveal">
             <input pInputText id="password" formControlName="password" autocomplete="current-password"
                    [type]="hidePassword ? 'password' : 'text'" />
@@ -34,6 +31,7 @@
           <small class="field-error" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
             Enter your password
           </small>
+          <button type="button" class="text-btn forgot" (click)="openForgotPassword()">Forgot password?</button>
         </div>
 
         <button type="submit" class="auth-submit" [disabled]="loading$ | async">

@@ -7,8 +7,13 @@
 - The server installs new versions by itself, and returns to the old one if a version does not start.
 - Visitors can browse, search and fill a cart before signing in. The cart then moves into their account.
 - A log message when a webhook call is rejected, so a wrong secret is easy to spot.
+- People stay signed in for up to 30 days without a visit, using a refresh token that changes on every use.
+- "Log out of all devices" on the profile page.
+- The home page has a section for each category. Its banners show real categories and prices instead of made-up sales.
 
 ### Changed
+- Logging out now ends the session on the server too. Everyone has to sign in once after this update.
+- Order tracking moved to the account menu and to each order. "Forgot password?" is under the password box.
 - The shop opens first instead of the login page, including after an old session has run out.
 - New sign-in and sign-up pages, which show the visitor's cart. New customers are signed in straight away.
 - After signing in, people return to the page they came from.

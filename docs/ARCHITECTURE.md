@@ -41,6 +41,7 @@ erDiagram
     product ||--o{ product_variants : "sizes and colours"
     orders ||--o{ payment_attempts : "paid by"
     coupons |o--o{ orders : discounts
+    users ||--o{ user_sessions : "signed in on"
     users ||--o{ review : writes
     product ||--o{ review : receives
 ```
@@ -59,15 +60,17 @@ erDiagram
 
 **Let visitors shop first.** A visitor's cart lives in their browser. Signing in sends only product ids, options and quantities to `/api/customer/cart/merge`, and the server sets the prices and checks the stock. For a product in both carts the larger quantity wins, so repeating the request changes nothing.
 
-**Tie tokens to user ids.** An email address can move to another person. An id can't. Resetting a password ends older sessions.
+**Tie tokens to user ids.** An email address can move to another person. An id can't.
 
-**Let migrations own the schema.** Flyway applies the files in `db/migration`, and Hibernate only checks that they match the code. To change the schema, add a new `V4__…sql` file and never edit an old one.
+**Keep access tokens short and sessions revocable.** An access token lasts 15 minutes. A refresh cookie renews it for up to 30 days without a visit, and 90 days in total. Page scripts can't read the cookie, and it is replaced every time it is used. If an old one turns up again after more than a minute, someone may have copied it, so that session ends. Each access token names its session, and every request checks that the session still exists. That costs one small query, and in return logging out works at once.
+
+**Let migrations own the schema.** Flyway applies the files in `db/migration`, and Hibernate only checks that they match the code. To change the schema, add a new `V5__…sql` file and never edit an old one.
 
 ## Access rules
 
 | Path | Who |
 |---|---|
-| `/api/auth/**`, `/api/images/**`, `/api/customer/cart/track/**` | Everyone |
+| `/api/auth/**` (except `logout-all`), `/api/images/**`, `/api/customer/cart/track/**` | Everyone |
 | `GET /api/customer/products/**`, except stock alerts | Everyone |
 | `/api/payment/webhook` | Requests signed by Razorpay |
 | `/api/admin/**`, `/actuator/**` (except health) | Admins |

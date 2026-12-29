@@ -16,10 +16,6 @@
         <lucide-angular name="shopping-bag" [size]="18" strokeWidth="1.5"></lucide-angular>
         <span>Shop</span>
       </a>
-      <a class="sk-icon-link" routerLink="/order" routerLinkActive="active">
-        <lucide-angular name="truck" [size]="18" strokeWidth="1.5"></lucide-angular>
-        <span>Track</span>
-      </a>
       <a class="sk-icon-link" routerLink="/customer/cart" routerLinkActive="active">
         <div class="sk-icon-wrap">
           <lucide-angular name="shopping-cart" [size]="18" strokeWidth="1.5"></lucide-angular>
@@ -95,6 +91,9 @@
           <button class="sk-user__item" (click)="openProfile()">
             <lucide-angular name="user" [size]="14" strokeWidth="2"></lucide-angular> Profile
           </button>
+          <a class="sk-user__item" routerLink="/order">
+            <lucide-angular name="truck" [size]="14" strokeWidth="2"></lucide-angular> Track order
+          </a>
           <div class="sk-user__sep"></div>
           <button class="sk-user__item danger" (click)="logout()">
             <lucide-angular name="log-out" [size]="14" strokeWidth="2"></lucide-angular> Logout
@@ -138,6 +137,9 @@
   <a class="sk-mobile-link" routerLink="/customer/profile" (click)="closeMobileMenu()">
     <lucide-angular name="user" [size]="18" strokeWidth="1.5"></lucide-angular> Profile
   </a>
+  <a class="sk-mobile-link" routerLink="/order" routerLinkActive="active" (click)="closeMobileMenu()">
+    <lucide-angular name="truck" [size]="18" strokeWidth="1.5"></lucide-angular> Track order
+  </a>
   <button class="sk-mobile-link sk-mobile-link--danger" (click)="logout()">
     <lucide-angular name="log-out" [size]="18" strokeWidth="1.5"></lucide-angular> Logout
   </button>
@@ -172,11 +174,11 @@
         <h4>Account</h4>
         <a routerLink="/customer/my_orders">My Orders</a>
         <a routerLink="/customer/profile">Profile</a>
-        <a routerLink="/login">Sign In</a>
+        <a routerLink="/login" *ngIf="!isCustomerLoggedIn">Sign In</a>
       </div>
       <div class="footer-col">
         <h4>Help</h4>
-        <a routerLink="/order">Track Order</a>
+        <a routerLink="/order" *ngIf="isCustomerLoggedIn">Track Order</a>
         <span>Returns &amp; Refunds</span>
         <span>Contact Support</span>
       </div>

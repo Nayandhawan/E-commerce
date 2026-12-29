@@ -1,7 +1,9 @@
 import { errorMessage } from '../../../services/error-message';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
+import { logout } from '../../../store/auth/auth.actions';
 import { CustomerService } from '../../services/customer.service';
 import { UserStorageService } from '../../../services/storage/user-storage.service';
 
@@ -30,8 +32,13 @@ export class ProfileComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private customerService: CustomerService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private store: Store
   ) {}
+
+  logoutEverywhere(): void {
+    this.store.dispatch(logout(true));
+  }
 
   ngOnInit(): void {
     this.userId = Number(UserStorageService.getUserId());

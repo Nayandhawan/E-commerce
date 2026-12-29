@@ -28,6 +28,7 @@ public class AuthServiceImpl implements AuthService {
     private final OrderRepository orderRepository;
     private final OtpStore otpStore;
     private final JavaMailSender mailSender;
+    private final SessionService sessions;
 
     @Value("${app.admin.password:}")
     private String adminPassword;
@@ -39,7 +40,9 @@ public class AuthServiceImpl implements AuthService {
                            PasswordEncoder passwordEncoder,
                            OrderRepository orderRepository,
                            OtpStore otpStore,
-                           JavaMailSender mailSender) {
+                           JavaMailSender mailSender,
+                           SessionService sessions) {
+        this.sessions = sessions;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.orderRepository = orderRepository;
@@ -107,6 +110,7 @@ public class AuthServiceImpl implements AuthService {
         // Token times are whole seconds
         user.setTokensValidFrom(new java.util.Date(System.currentTimeMillis() / 1000 * 1000));
         userRepository.save(user);
+        sessions.endAll(user.getId());
         otpStore.remove(email);
         return true;
     }

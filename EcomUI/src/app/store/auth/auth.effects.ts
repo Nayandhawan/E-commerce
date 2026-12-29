@@ -5,6 +5,7 @@ import { Action } from '@ngrx/store';
 import { Router } from '@angular/router';
 import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
+import { SessionService } from '../../services/auth/session.service';
 import { AuthService } from '../../services/auth/auth.service';
 import { UserStorageService } from '../../services/storage/user-storage.service';
 import { loadCart } from '../cart/cart.actions';
@@ -15,6 +16,7 @@ export class AuthEffects {
   private actions$ = inject(Actions);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private session = inject(SessionService);
 
   login$ = createEffect(() =>
     this.actions$.pipe(
@@ -41,7 +43,7 @@ export class AuthEffects {
             this.router.navigateByUrl('admin/dashboard');
           } else {
             const returnUrl = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
-            this.router.navigateByUrl(returnUrl?.startsWith('/customer/') ? returnUrl : '/customer/dashboard');
+            this.router.navigateByUrl(/^\/(customer\/|order)/.test(returnUrl ?? '') ? returnUrl : '/customer/dashboard');
           }
         })
       ),
@@ -61,10 +63,13 @@ export class AuthEffects {
     () =>
       this.actions$.pipe(
         ofType(logout),
-        tap(() => {
-          UserStorageService.signOut();
-          this.router.navigateByUrl('/customer/dashboard');
-        })
+        switchMap(({ everywhere }) => this.session.logout(everywhere).pipe(
+          catchError(() => of(null)), // offline: still sign out on this device
+          tap(() => {
+            UserStorageService.signOut();
+            this.router.navigateByUrl('/customer/dashboard');
+          })
+        ))
       ),
     { dispatch: false }
   );

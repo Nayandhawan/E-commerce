@@ -47,11 +47,7 @@ export class AppComponent {
     { path: '/admin/coupons', label: 'Coupons' },
   ];
 
-  constructor(private router: Router, public notifService: NotificationService, private store: Store) {
-    UserStorageService.dropExpiredSession();
-    this.isAdminLoggedIn = UserStorageService.isAdminLoggedIn();
-    this.isCustomerLoggedIn = UserStorageService.isCustomerLoggedIn();
-  }
+  constructor(private router: Router, public notifService: NotificationService, private store: Store) {}
 
   ngOnInit(): void {
     this.router.events.subscribe(() => {

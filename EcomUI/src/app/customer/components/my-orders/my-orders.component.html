@@ -90,6 +90,12 @@
           {{ returningId === order.id ? 'Submitting…' : 'Return / Refund' }}
         </button>
 
+        <a class="btn-invoice" routerLink="/order" [queryParams]="{ id: order.trackingId }"
+           *ngIf="['PLACED','SHIPPED'].includes(order.orderStatus)">
+          <lucide-angular name="truck" [size]="15" strokeWidth="2"></lucide-angular>
+          Track
+        </a>
+
         <button class="btn-invoice"
                 *ngIf="['PLACED','SHIPPED','DELIVERED','RETURNED'].includes(order.orderStatus)"
                 (click)="downloadInvoice(order)">

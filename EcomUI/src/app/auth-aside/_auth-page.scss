@@ -51,7 +51,6 @@
   input { min-height: 48px; font-size: 1rem !important; border-radius: 6px !important; border-color: #8D9393 !important; }
   .field-error { display: block; margin-top: .4rem; color: var(--danger); font-size: .85rem; }
 
-  &__row { display: flex; justify-content: space-between; align-items: baseline; }
   &__reveal {
     position: relative;
     input { padding-right: 4.25rem !important; }
@@ -68,6 +67,9 @@
   cursor: pointer;
   &:hover { text-decoration: underline; }
 }
+
+// Under the password box and before the button, on the right
+.forgot { display: block; margin: .35rem 0 0 auto; min-height: 40px; font-size: .92rem; }
 
 .auth-submit {
   width: 100%;
