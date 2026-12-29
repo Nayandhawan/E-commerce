@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MessageService } from 'primeng/api';
+import { UserStorageService } from '../../../services/storage/user-storage.service';
 import { CustomerService } from '../../services/customer.service';
 import { loadCart, increaseQuantity, decreaseQuantity, applyCoupon, removeCoupon, removeFromCart } from '../../../store/cart/cart.actions';
 import { selectCartItems, selectCartOrder, selectCartLoading } from '../../../store/cart/cart.selectors';
@@ -20,6 +21,7 @@ export class CartComponent implements OnInit {
   loading$: Observable<boolean>;
   couponForm!: FormGroup;
   availableCoupons: any[] = [];
+  readonly isGuest = !UserStorageService.isCustomerLoggedIn();
   showOrderDialog = false;
   dialogAmount = 0;
   deliveryEstimate = '';
@@ -36,6 +38,7 @@ export class CartComponent implements OnInit {
     });
     this.store.dispatch(loadCart());
     this.deliveryEstimate = this.getDeliveryEstimate();
+    if (this.isGuest) return;
     this.customerService.getAvailableCoupons().subscribe(c => this.availableCoupons = c);
   }
 

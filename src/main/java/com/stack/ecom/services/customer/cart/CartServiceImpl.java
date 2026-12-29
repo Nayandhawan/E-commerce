@@ -2,6 +2,7 @@ package com.stack.ecom.services.customer.cart;
 
 import com.stack.ecom.dto.AddProductInCartDto;
 import com.stack.ecom.dto.CartItemsDto;
+import com.stack.ecom.dto.GuestCartItem;
 import com.stack.ecom.dto.OrderDto;
 import com.stack.ecom.dto.TrackingDto;
 import com.stack.ecom.entity.*;
@@ -23,6 +24,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class CartServiceImpl implements CartService {
+
+    private static final int MAX_GUEST_ITEMS = 50;
 
     @Autowired private OrderRepository orderRepository;
     @Autowired private UserRepository userRepository;
@@ -48,21 +51,58 @@ public class CartServiceImpl implements CartService {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Product already exists in the cart.");
         }
 
-        Product product = found.get();
+        CartItems item = addItem(cart, found.get(), dto.getVariantId());
+        CartPricing.refresh(cart);
+        return ResponseEntity.status(HttpStatus.CREATED).body(item.cartItemsDto());
+    }
+
+    private CartItems addItem(Order cart, Product product, Long variantId) {
         CartItems item = new CartItems();
         item.setProduct(product);
         item.setPrice(product.getPrice());
         item.setQuantity(1L);
         item.setUser(cart.getUser());
         item.setOrder(cart);
-        chooseVariant(item, dto.getVariantId());
+        chooseVariant(item, variantId);
         if (stockService.available(item) < 1) throw new ValidationException(product.getName() + " is out of stock");
 
         item = cartItemsRepository.save(item);
         if (cart.getCartItems() == null) cart.setCartItems(new ArrayList<>());
         cart.getCartItems().add(item);
+        return item;
+    }
+
+    /** Sending the same cart twice changes nothing, because the larger quantity wins instead of the sum. */
+    @Transactional
+    public List<String> mergeGuestCart(Long userId, List<GuestCartItem> items) {
+        if (items.size() > MAX_GUEST_ITEMS) throw new ValidationException("Too many items");
+        List<String> problems = new ArrayList<>();
+        Order cart = lockCart(userId);
+        if (cart == null) cart = orderRepository.save(Order.emptyCartFor(userRepository.findById(userId).orElseThrow()));
+        for (GuestCartItem wanted : items) {
+            Product product = wanted.productId() == null ? null : productRepository.findById(wanted.productId()).orElse(null);
+            if (product == null) {
+                problems.add("An item in your cart is no longer sold");
+                continue;
+            }
+            try {
+                CartItems item = findItem(cart, product.getId());
+                if (item == null) {
+                    item = addItem(cart, product, wanted.variantId());
+                } else if (!Objects.equals(item.getVariantId(), wanted.variantId())) {
+                    problems.add(product.getName() + " was already in your cart as " + item.getVariantLabel());
+                    continue;
+                }
+                long asked = Math.max(item.getQuantity(), wanted.quantity());
+                long available = stockService.available(item);
+                if (asked > available) problems.add("Only " + available + " of " + product.getName() + " in stock");
+                item.setQuantity(Math.max(item.getQuantity(), Math.min(asked, available)));
+            } catch (ValidationException e) {
+                problems.add(e.getMessage());
+            }
+        }
         CartPricing.refresh(cart);
-        return ResponseEntity.status(HttpStatus.CREATED).body(item.cartItemsDto());
+        return problems;
     }
 
     private void chooseVariant(CartItems item, Long variantId) {

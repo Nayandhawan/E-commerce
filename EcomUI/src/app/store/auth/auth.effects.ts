@@ -3,10 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Router } from '@angular/router';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { AuthService } from '../../services/auth/auth.service';
 import { UserStorageService } from '../../services/storage/user-storage.service';
+import { loadCart } from '../cart/cart.actions';
 import { login, loginSuccess, loginFailure, logout } from './auth.actions';
 
 @Injectable()
@@ -39,11 +40,21 @@ export class AuthEffects {
           if (user?.role === 'ADMIN') {
             this.router.navigateByUrl('admin/dashboard');
           } else {
-            this.router.navigateByUrl('customer/dashboard');
+            const returnUrl = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
+            this.router.navigateByUrl(returnUrl?.startsWith('/customer/') ? returnUrl : '/customer/dashboard');
           }
         })
       ),
     { dispatch: false }
+  );
+
+  /** Also moves the visitor's cart into the account, whichever page opens next. */
+  loadCartAfterLogin$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(loginSuccess),
+      filter(({ user }) => user?.role === 'CUSTOMER'),
+      map(() => loadCart())
+    )
   );
 
   logout$ = createEffect(
@@ -52,7 +63,7 @@ export class AuthEffects {
         ofType(logout),
         tap(() => {
           UserStorageService.signOut();
-          this.router.navigateByUrl('login');
+          this.router.navigateByUrl('/customer/dashboard');
         })
       ),
     { dispatch: false }

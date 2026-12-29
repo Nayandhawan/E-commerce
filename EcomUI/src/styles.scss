@@ -272,6 +272,9 @@ input[type=number] { -moz-appearance: textfield; }
 }
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
+// Below the header, so a message never covers the cart or sign-in button
+.p-toast.p-toast-top-right { top: 72px; max-width: calc(100vw - 40px); }
+
 .p-toast {
   .p-toast-message {
     border-radius: var(--radius) !important;

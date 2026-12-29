@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/payment")
 public class PaymentController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PaymentController.class);
+
     private final CheckoutService checkoutService;
     private final PaymentConfirmation confirmation;
     private final PaymentGateway gateway;
@@ -46,7 +48,10 @@ public class PaymentController {
     @PostMapping("/webhook")
     public ResponseEntity<Void> webhook(@RequestBody byte[] body,
                                         @RequestHeader(value = "X-Razorpay-Signature", required = false) String signature) throws IOException {
-        if (!gateway.isWebhookValid(body, signature)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (!gateway.isWebhookValid(body, signature)) {
+            log.warn("Rejected a webhook call. If Razorpay sent it, RAZORPAY_WEBHOOK_SECRET doesn't match the dashboard.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         JsonNode event = json.readTree(body);
         if ("payment.captured".equals(event.path("event").asText())) {
             JsonNode payment = event.at("/payload/payment/entity");

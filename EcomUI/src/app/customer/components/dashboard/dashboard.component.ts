@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { CustomerService } from '../../services/customer.service';
+import { SignInService } from '../../../services/auth/sign-in.service';
 import { CompareService } from '../../../services/compare/compare.service';
 import { loadWishlist, addToWishlist, removeFromWishlist } from '../../../store/wishlist/wishlist.actions';
 import { selectWishlistIds } from '../../../store/wishlist/wishlist.selectors';
@@ -89,7 +90,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private messageService: MessageService,
     private store: Store,
     private router: Router,
-    public compareService: CompareService
+    public compareService: CompareService,
+    private signIn: SignInService
   ) {
     this.wishlistedIds$ = this.store.select(selectWishlistIds);
     this.compareItems$ = this.compareService.compare$;
@@ -178,6 +180,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   toggleWishlist(productId: number, event: Event) {
     event.stopPropagation();
+    if (!this.signIn.required('Sign in to save products to your wishlist.')) return;
     if (this.isWishlisted(productId)) {
       this.store.dispatch(removeFromWishlist({ productId }));
     } else {

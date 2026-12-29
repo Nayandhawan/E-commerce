@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { login } from '../store/auth/auth.actions';
 import { selectAuthError, selectAuthLoading } from '../store/auth/auth.selectors';
+import { GuestCartService } from '../services/cart/guest-cart.service';
 import { AuthService } from '../services/auth/auth.service';
 
 type FpStep = 'email' | 'otp' | 'password';
@@ -18,6 +19,7 @@ type FpStep = 'email' | 'otp' | 'password';
 export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
   hidePassword = true;
+  readonly itemCount: number;
   loading$: Observable<boolean>;
   error$: Observable<string | null>;
 
@@ -35,8 +37,10 @@ export class LoginComponent implements OnInit {
     private formBuilder: FormBuilder,
     private messageService: MessageService,
     private store: Store,
-    private authService: AuthService
+    private authService: AuthService,
+    guestCart: GuestCartService
   ) {
+    this.itemCount = guestCart.items.length;
     this.loading$ = this.store.select(selectAuthLoading);
     this.error$ = this.store.select(selectAuthError);
   }
@@ -46,12 +50,6 @@ export class LoginComponent implements OnInit {
       email: [null, [Validators.required, Validators.email]],
       password: [null, [Validators.required]],
     });
-
-    this.error$.subscribe(error => {
-      if (error) {
-        this.messageService.add({ severity: 'error', summary: 'Login Failed', detail: error, life: 5000 });
-      }
-    });
   }
 
   togglePasswordVisibility() {
@@ -59,6 +57,7 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.loginForm.invalid) return this.loginForm.markAllAsTouched();
     const username = this.loginForm.get('email')?.value;
     const password = this.loginForm.get('password')?.value;
     this.store.dispatch(login({ username, password }));
@@ -115,7 +114,7 @@ export class LoginComponent implements OnInit {
       next: () => {
         this.fpLoading = false;
         this.showFpDialog = false;
-        this.messageService.add({ severity: 'success', summary: 'Password Reset', detail: 'Your password has been reset. Please login.', life: 5000 });
+        this.messageService.add({ severity: 'success', summary: 'Password Reset', detail: 'Your password has been reset. You can sign in now.', life: 5000 });
       },
       error: () => {
         this.fpLoading = false;

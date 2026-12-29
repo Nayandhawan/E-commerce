@@ -25,6 +25,9 @@ export class CartEffects {
       switchMap(() =>
         this.customerService.getCartByUserId().pipe(
           map(res => {
+            for (const detail of res?.mergeProblems ?? []) {
+              this.messageService.add({ severity: 'warn', summary: 'Check your cart', detail, life: 7000 });
+            }
             const cartItems = (res?.cartItems ?? []).map((item: any) => ({
               ...item,
               processedImg: item.imgUrl || (item.returnedImg ? 'data:image/jpeg;base64,' + item.returnedImg : null)

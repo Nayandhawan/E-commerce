@@ -1,0 +1,50 @@
+:host { display: block; background: var(--primary); }
+
+.aside {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+}
+
+// A till receipt with a torn lower edge
+.slip {
+  width: min(100%, 380px);
+  padding: 2rem 1.75rem 2.75rem;
+  background: #fff;
+  color: var(--text);
+  --tooth: 14px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth) 100% repeat-x;
+
+  h2 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.2; margin: 0 0 1rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: .85rem;
+    align-items: center;
+    padding: .7rem 0;
+    border-top: 1px dashed #C9CDCD;
+  }
+  img { border-radius: 4px; object-fit: cover; background: var(--bg-elevated); }
+
+  &__name {
+    font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere;
+    small { display: block; color: var(--text-muted); font-size: .8rem; }
+  }
+  a.slip__name:hover { text-decoration: underline; }
+  &__price { font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  &__more { margin: .25rem 0 .75rem; font-size: .85rem; color: var(--text-muted); }
+  &__total {
+    display: flex; justify-content: space-between;
+    margin: 0; padding-top: .9rem;
+    border-top: 2px solid var(--text);
+    font-family: var(--font-display); font-size: 1.25rem; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  &__browse {
+    display: inline-block; margin-top: 1.1rem;
+    font-weight: 600; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px;
+  }
+}

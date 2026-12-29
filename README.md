@@ -23,9 +23,9 @@
 | Customers | Admins |
 |---|---|
 | Search, filter, sort and compare products | Manage products, photos, sizes, colours and stock |
-| Cart, wishlist and saved addresses | Create coupons for chosen products or categories |
-| Coupons with minimum spend and capped discounts | Ship and deliver orders, approve or reject returns |
-| Pay with Razorpay, track orders, download invoices | See sales charts and export Excel reports |
+| Fill a cart before signing in, then keep it in the account | Create coupons for chosen products or categories |
+| Pay with Razorpay, using coupons with minimum spend and caps | Ship and deliver orders, approve or reject returns |
+| Wishlist, saved addresses, order tracking and invoices | See sales charts and export Excel reports |
 | Cancel or return, with an automatic refund | View customers and what they have spent |
 | Review delivered products, get back-in-stock alerts | Answer common product questions |
 
@@ -37,6 +37,9 @@
 <tr>
 <td><img src="docs/screenshots/orders.png" alt="Order history with delivery progress"><p align="center">Order history</p></td>
 <td><img src="docs/screenshots/admin-analytics.png" alt="Admin sales analytics"><p align="center">Admin analytics</p></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/screenshots/login.png" alt="Sign-in page with the visitor's cart shown as a receipt" width="600"><p align="center">Signing in keeps the cart</p></td>
 </tr>
 </table>
 
@@ -114,11 +117,11 @@ Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout
 ## 🧪 Tests
 
 ```bash
-./mvnw test                                                      # 35 server tests, no database needed
-cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 10 front end tests
+./mvnw test                                                      # 41 server tests, no database needed
+cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 16 front end tests
 ```
 
-CI also runs the server tests on real MySQL with the real migrations. It then starts the Docker image, fills it with demo data and calls all 73 API endpoints with [`scripts/smoke_test.py`](scripts/smoke_test.py).
+CI also runs the server tests on real MySQL with the real migrations. It then starts the Docker image, fills it with demo data and calls all 74 API endpoints with [`scripts/smoke_test.py`](scripts/smoke_test.py).
 
 ## 🗂 Project layout
 

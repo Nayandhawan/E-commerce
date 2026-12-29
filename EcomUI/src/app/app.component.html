@@ -12,11 +12,23 @@
 
     <!-- Guest Nav -->
     <nav class="sk-nav" *ngIf="!isAdminLoggedIn && !isCustomerLoggedIn">
-      <a class="sk-link" routerLink="/order">
-        <lucide-angular name="truck" [size]="14" strokeWidth="2"></lucide-angular> Track Order
+      <a class="sk-icon-link sk-wide-only" routerLink="/customer/dashboard" routerLinkActive="active">
+        <lucide-angular name="shopping-bag" [size]="18" strokeWidth="1.5"></lucide-angular>
+        <span>Shop</span>
       </a>
-      <a class="sk-link" routerLink="/signup">Register</a>
-      <a class="sk-btn-primary" routerLink="/login">Sign In</a>
+      <a class="sk-icon-link" routerLink="/order" routerLinkActive="active">
+        <lucide-angular name="truck" [size]="18" strokeWidth="1.5"></lucide-angular>
+        <span>Track</span>
+      </a>
+      <a class="sk-icon-link" routerLink="/customer/cart" routerLinkActive="active">
+        <div class="sk-icon-wrap">
+          <lucide-angular name="shopping-cart" [size]="18" strokeWidth="1.5"></lucide-angular>
+          <span class="sk-cart-badge" *ngIf="cartCount > 0">{{ cartCount > 99 ? '99+' : cartCount }}</span>
+        </div>
+        <span>Cart</span>
+      </a>
+      <a class="sk-link sk-wide-only" routerLink="/signup">Create account</a>
+      <a class="sk-btn-primary" routerLink="/login">Sign in</a>
     </nav>
 
     <!-- Admin Nav -->
@@ -144,7 +156,7 @@
   <div class="sk-footer-inner">
     <div class="sk-footer-brand">
       <span class="footer-logo">Shop<em>Kart</em></span>
-      <p class="footer-tagline">India's most trusted marketplace</p>
+      <p class="footer-tagline">Electronics, fashion, home and more</p>
     </div>
     <div class="sk-footer-links">
       <div class="footer-col">

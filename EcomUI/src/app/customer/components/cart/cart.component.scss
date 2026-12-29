@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 0;
+  padding: 16px;
   border-bottom: 1px solid var(--border);
   &:last-child { border-bottom: none; }
 }
@@ -259,4 +259,19 @@
   display: inline-block; margin-left: 6px; padding: 1px 6px;
   background: rgba(22,163,74,.12); color: #16a34a;
   border-radius: 4px; font-size: 10px; font-weight: 700; vertical-align: middle;
+}
+
+// ── Visitors who have not signed in ──
+.guest-checkout {
+  display: grid;
+  gap: .6rem;
+  margin-top: .5rem;
+  p { margin: 0 0 .25rem; font-size: .87rem; color: var(--text-muted); }
+
+  &__primary, &__secondary {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; border-radius: 6px; font-weight: 700; font-size: .92rem;
+  }
+  &__primary { background: var(--primary); color: var(--text); &:hover { background: var(--primary-h); } }
+  &__secondary { border: 1.5px solid var(--border); color: var(--text); &:hover { border-color: var(--text); } }
 }

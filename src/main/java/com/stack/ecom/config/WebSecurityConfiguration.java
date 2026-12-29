@@ -4,6 +4,7 @@ import com.stack.ecom.filters.JwtRequestFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -49,6 +50,9 @@ public class WebSecurityConfiguration {
                                 "/api/auth/forgot-password", "/api/auth/verify-otp", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api/images/**").permitAll()
                         .requestMatchers("/api/customer/cart/track/**").permitAll()
+                        // Visitors can look around the shop before signing in
+                        .requestMatchers(HttpMethod.GET, "/api/customer/products", "/api/customer/products/*",
+                                "/api/customer/products/*/related", "/api/customer/products/*/images").permitAll()
                         // Checked by signature instead
                         .requestMatchers("/api/payment/webhook").permitAll()
                         // Swagger / Actuator (health check)

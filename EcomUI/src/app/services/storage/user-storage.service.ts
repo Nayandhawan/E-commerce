@@ -68,6 +68,18 @@ export class UserStorageService {
     return role == 'CUSTOMER';
   }
 
+  /** So someone returning days later sees the shop, not a login page. */
+  static dropExpiredSession(): void {
+    const token = this.getToken();
+    if (!token) return;
+    try {
+      const { exp } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (exp * 1000 < Date.now()) this.signOut();
+    } catch {
+      this.signOut();
+    }
+  }
+
   static signOut(): void{
     window.localStorage.removeItem(TOKEN);
     window.localStorage.removeItem(USER);

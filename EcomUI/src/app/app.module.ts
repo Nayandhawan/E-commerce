@@ -13,9 +13,14 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LoginComponent } from './login/login.component';
 import { SignupComponent } from './signup/signup.component';
+import { AuthAsideComponent } from './auth-aside/auth-aside.component';
 import { TrackOrderComponent } from './track-order/track-order.component';
 import { AuthInterceptor } from './services/interceptors/auth.interceptor';
 import { authReducer } from './store/auth/auth.reducer';
+import { cartReducer } from './store/cart/cart.reducer';
+import { CartEffects } from './store/cart/cart.effects';
+import { wishlistReducer } from './store/wishlist/wishlist.reducer';
+import { WishlistEffects } from './store/wishlist/wishlist.effects';
 import { AuthEffects } from './store/auth/auth.effects';
 import { PrimeNGModule } from './PrimeNGModule';
 import { NotFoundComponent } from './not-found/not-found.component';
@@ -25,6 +30,7 @@ import { NotFoundComponent } from './not-found/not-found.component';
     AppComponent,
     LoginComponent,
     SignupComponent,
+    AuthAsideComponent,
     TrackOrderComponent,
     NotFoundComponent
   ],
@@ -36,8 +42,8 @@ import { NotFoundComponent } from './not-found/not-found.component';
     FormsModule,
     HttpClientModule,
     PrimeNGModule,
-    StoreModule.forRoot({ auth: authReducer }),
-    EffectsModule.forRoot([AuthEffects]),
+    StoreModule.forRoot({ auth: authReducer, cart: cartReducer, wishlist: wishlistReducer }),
+    EffectsModule.forRoot([AuthEffects, CartEffects, WishlistEffects]),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: !isDevMode() })
   ],
   providers: [

@@ -1,6 +1,7 @@
 package com.stack.ecom.controller.customer;
 
 import com.stack.ecom.dto.AddProductInCartDto;
+import com.stack.ecom.dto.GuestCartItem;
 import com.stack.ecom.dto.OrderDto;
 import com.stack.ecom.dto.PlaceOrderDto;
 import com.stack.ecom.entity.Category;
@@ -62,6 +63,12 @@ public class CartController {
     public ResponseEntity<?> addProductToCart(@RequestBody AddProductInCartDto addProductInCartDto) {
         addProductInCartDto.setUserId(securityUtils.getCurrentUserId());
         return cartService.addProductToCart(addProductInCartDto);
+    }
+
+    /** Called once after signing in, with the cart the browser kept for the visitor. */
+    @PostMapping("/cart/merge")
+    public ResponseEntity<List<String>> mergeGuestCart(@RequestBody List<GuestCartItem> items) {
+        return ResponseEntity.ok(cartService.mergeGuestCart(securityUtils.getCurrentUserId(), items));
     }
 
     @GetMapping("/cart/{userId}")
