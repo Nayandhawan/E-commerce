@@ -31,7 +31,7 @@ USER appuser
 COPY --from=builder /app/target/shopkart.jar app.jar
 
 ENV UPLOAD_DIR=/app/uploads
-# Fixed limits, because hosts such as Railway bill for memory used
+# Fixed limits, so the shop fits on a 1 GB server
 ENV JAVA_TOOL_OPTIONS="-Xmx256m -Xss512k -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m"
 
 EXPOSE 8080

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Scripts in `deploy/` that set up, update, back up and restore the shop on one small AWS Lightsail server, with automatic HTTPS.
+
 ## [1.0.0] - 2026-12-28
 
 The first release. The main app is ready to deploy with Razorpay test keys.
