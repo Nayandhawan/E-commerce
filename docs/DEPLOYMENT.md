@@ -15,6 +15,7 @@ ShopKart ships as one Docker image. It needs MySQL 8 and a folder that survives 
 | `RAZORPAY_WEBHOOK_SECRET` | To take payments | The secret you type when adding the webhook |
 | `UPLOAD_DIR` | No | Defaults to `/app/uploads` in Docker |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | No | Order and password reset emails |
+| `SUPPORT_EMAIL` | No | Receives Contact Support messages. Defaults to `MAIL_USERNAME` |
 | `PORT` | No | Defaults to `8080`. Most hosts set it for you |
 
 ## AWS Lightsail

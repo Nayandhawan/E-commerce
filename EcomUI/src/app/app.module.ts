@@ -23,6 +23,8 @@ import { wishlistReducer } from './store/wishlist/wishlist.reducer';
 import { WishlistEffects } from './store/wishlist/wishlist.effects';
 import { AuthEffects } from './store/auth/auth.effects';
 import { PrimeNGModule } from './PrimeNGModule';
+import { ReturnsComponent } from './help/returns.component';
+import { ContactComponent } from './help/contact.component';
 import { NotFoundComponent } from './not-found/not-found.component';
 
 @NgModule({
@@ -32,6 +34,8 @@ import { NotFoundComponent } from './not-found/not-found.component';
     SignupComponent,
     AuthAsideComponent,
     TrackOrderComponent,
+    ReturnsComponent,
+    ContactComponent,
     NotFoundComponent
   ],
   imports: [

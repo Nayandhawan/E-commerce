@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- A Returns & Refunds page, and a Contact Support form that emails the shop. Both are linked in the footer.
+
+### Fixed
+- Links near the bottom of a page opened the next page scrolled down. Pages now open at the top.
+- Sending email gives up after 10 seconds instead of waiting forever when the mail server doesn't answer.
+
 ## [1.0.0] - 2026-12-29
 
 The first release, live at [getshopkart.com](https://getshopkart.com) with Razorpay in test mode.
