@@ -49,6 +49,7 @@ public class WebSecurityConfiguration {
                         .requestMatchers("/api/auth/login", "/api/auth/signup", "/api/auth/refresh", "/api/auth/logout",
                                 "/api/auth/forgot-password", "/api/auth/verify-otp", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api/images/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
                         .requestMatchers("/api/customer/cart/track/**").permitAll()
                         // Visitors can look around the shop before signing in
                         .requestMatchers(HttpMethod.GET, "/api/customer/products", "/api/customer/products/*",

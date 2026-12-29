@@ -6,6 +6,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -23,6 +24,28 @@ public class EmailService {
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
+
+    @Value("${app.support.email}")
+    private String supportEmail;
+
+    /** Waits for the mail server, so the visitor knows whether the message was really sent. */
+    public boolean sendContactMessage(String name, String email, String message) {
+        if (mailSender == null || supportEmail.isBlank()) return false;
+        try {
+            MimeMessage msg = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(msg, false, "UTF-8");
+            helper.setTo(supportEmail);
+            helper.setReplyTo(email);
+            helper.setSubject("ShopKart support message");
+            // Plain text, so nothing a visitor types can run or pose as part of the email
+            helper.setText("From: " + name + "\nEmail: " + email + "\n\n" + message, false);
+            mailSender.send(msg);
+            return true;
+        } catch (MessagingException | RuntimeException e) {
+            log.error("Could not send a support message: {}", e.getMessage());
+            return false;
+        }
+    }
 
     @Async
     public void sendShippingNotification(String toEmail, String customerName, Order order, String items) {

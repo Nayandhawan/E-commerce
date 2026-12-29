@@ -17,6 +17,7 @@ public class SpaController {
         "/admin/**",
         "/customer/**",
         "/order",
+        "/help/**",
         "/{path:[^.]*}" // unknown addresses show the "not found" page
     })
     public String spa() {
