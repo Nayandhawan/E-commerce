@@ -79,7 +79,7 @@ def customer():
 
 
 # ── Visitors ────────────────────────────────────────────────────────────────
-for page in ("/", "/login", "/signup", "/order", "/customer/cart", "/admin/orders", "/no-such-page"):
+for page in ("/", "/login", "/signup", "/order", "/customer/cart", "/help/contact", "/admin/orders", "/no-such-page"):
     check(f"{page} serves the app", b"app-root" in bytes(call(200, "GET", page)))
 call(200, "GET", "/v3/api-docs")
 call(200, "GET", "/actuator/health")
@@ -96,6 +96,9 @@ call(400, "POST", "/api/auth/login", {})
 call(200, "POST", "/api/auth/forgot-password?email=nobody@example.com")
 call(400, "POST", "/api/auth/verify-otp?email=nobody@example.com&otp=000000")
 call(400, "POST", "/api/auth/reset-password", {"email": "nobody@example.com", "otp": "000000", "newPassword": "password1"})
+call(400, "POST", "/api/contact", {"name": "A", "email": "nope", "message": "Hello"})
+# The test server has no email account, so the shop must say that nothing was sent
+call(503, "POST", "/api/contact", {"name": "A", "email": "a@example.com", "message": "Hello"})
 call(404, "GET", f"/api/customer/cart/track/{uuid.uuid4()}")
 call(400, "GET", "/api/customer/cart/track/not-an-id")
 call(404, "GET", "/api/images/products/missing.png")
