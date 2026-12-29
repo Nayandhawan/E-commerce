@@ -1,0 +1,33 @@
+<aside class="aside" *ngIf="items.length || products.length">
+  <div class="slip">
+    <ng-container *ngIf="items.length; else shop">
+      <h2>In your cart</h2>
+      <ul>
+        <li *ngFor="let item of items | slice:0:5">
+          <img [src]="item.imgUrl" alt="" width="44" height="44" />
+          <span class="slip__name">
+            {{ item.productName }}
+            <small *ngIf="item.variantLabel || item.quantity > 1">
+              {{ item.variantLabel }} <ng-container *ngIf="item.quantity > 1">Qty {{ item.quantity }}</ng-container>
+            </small>
+          </span>
+          <span class="slip__price">₹{{ item.price * item.quantity | number }}</span>
+        </li>
+      </ul>
+      <p class="slip__more" *ngIf="items.length > 5">and {{ items.length - 5 }} more</p>
+      <p class="slip__total"><span>Total</span><span>₹{{ total | number }}</span></p>
+    </ng-container>
+
+    <ng-template #shop>
+      <h2>In the shop now</h2>
+      <ul>
+        <li *ngFor="let p of products">
+          <img [src]="p.imgUrl" alt="" width="44" height="44" />
+          <a class="slip__name" [routerLink]="['/customer/product', p.id]">{{ p.name }}</a>
+          <span class="slip__price">₹{{ p.price | number }}</span>
+        </li>
+      </ul>
+      <a class="slip__browse" routerLink="/customer/dashboard">Browse without signing in</a>
+    </ng-template>
+  </div>
+</aside>

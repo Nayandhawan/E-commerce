@@ -46,8 +46,8 @@ class AccountSecurityTest extends ShopTestSupport {
 
     @Test
     void missingOrBrokenTokenGets401() throws Exception {
-        mvc.perform(get("/api/customer/products")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/customer/products").header("Authorization", "Bearer nonsense")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/customer/coupons")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/customer/coupons").header("Authorization", "Bearer nonsense")).andExpect(status().isUnauthorized());
     }
 
     @Test

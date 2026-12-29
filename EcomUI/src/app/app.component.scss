@@ -567,3 +567,5 @@
   color: #a0aec0;
   margin: 0;
 }
+
+.sk-wide-only { @media (max-width: 720px) { display: none; } }

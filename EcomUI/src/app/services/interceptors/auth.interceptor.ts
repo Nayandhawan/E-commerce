@@ -22,7 +22,9 @@ export class AuthInterceptor implements HttpInterceptor {
         // The session has ended. A failed login also answers 401, but has its own message.
         if (err.status === 401 && token && !req.url.includes('/auth/')) {
           UserStorageService.signOut();
-          this.router.navigateByUrl('/login');
+          if (!this.router.url.startsWith('/login')) {
+            this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+          }
         }
         return throwError(() => err);
       })

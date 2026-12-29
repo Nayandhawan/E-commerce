@@ -4,6 +4,19 @@
 
 ### Added
 - Scripts in `deploy/` that set up, update, back up and restore the shop on one small AWS Lightsail server, with automatic HTTPS.
+- Visitors can browse, search and fill a cart before signing in. The cart then moves into their account.
+- A log message when a webhook call is rejected, so a wrong secret is easy to spot.
+
+### Changed
+- The shop opens first instead of the login page, including after an old session has run out.
+- New sign-in and sign-up pages, which show the visitor's cart. New customers are signed in straight away.
+- After signing in, people return to the page they came from.
+- Reviews show "Asha R." instead of the full name, because product pages are now public.
+
+### Fixed
+- Pop-up messages covered the Cart and Sign in buttons.
+- Clicking a related product changed the address but not the product.
+- The cart count in the header was missing after a reload and didn't change on product pages.
 
 ## [1.0.0] - 2026-12-28
 

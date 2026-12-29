@@ -65,7 +65,7 @@
         <div class="summary-row total-row"><span>Total</span><span>₹{{ vm.order.amount | number }}</span></div>
         <div class="summary-divider"></div>
 
-        <div class="coupon-block" *ngIf="!vm.order.couponName">
+        <div class="coupon-block" *ngIf="!isGuest && !vm.order.couponName">
           <form [formGroup]="couponForm" (ngSubmit)="applyCoupon()" class="coupon-form">
             <input pInputText placeholder="Coupon code" formControlName="code" class="coupon-input" />
             <button pButton type="submit" label="Apply" class="p-button-outlined p-button-sm" [disabled]="couponForm.invalid"></button>
@@ -97,7 +97,13 @@
           </button>
         </div>
 
-        <button type="button"
+        <div class="guest-checkout" *ngIf="isGuest">
+          <p>Sign in to pay. Your items will move to your account.</p>
+          <a class="guest-checkout__primary" routerLink="/login" [queryParams]="{ returnUrl: '/customer/cart' }">Sign in to check out</a>
+          <a class="guest-checkout__secondary" routerLink="/signup" [queryParams]="{ returnUrl: '/customer/cart' }">Create an account</a>
+        </div>
+
+        <button type="button" *ngIf="!isGuest"
                 class="w-full mt-4 h-11 flex items-center justify-center gap-2 bg-amber-500 text-gray-900 rounded-lg font-semibold text-sm hover:bg-amber-400 transition-colors place-order-btn"
                 (click)="placeOrder(vm.order)">
           <lucide-angular name="credit-card" [size]="16" strokeWidth="2"></lucide-angular>
@@ -124,7 +130,7 @@
 
 <!-- Place Order Dialog -->
 <p-dialog header="Place Order" [(visible)]="showOrderDialog" [modal]="true" [style]="{width:'440px'}" [closable]="true">
-  <app-place-order [amount]="dialogAmount"
+  <app-place-order *ngIf="!isGuest" [amount]="dialogAmount"
                    (orderPlaced)="showOrderDialog=false"
                    (cancelled)="showOrderDialog=false">
   </app-place-order>

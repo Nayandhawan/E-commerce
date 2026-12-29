@@ -20,7 +20,7 @@ describe('Session', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    router = jasmine.createSpyObj('Router', ['navigateByUrl', 'createUrlTree']);
+    router = jasmine.createSpyObj('Router', ['navigate', 'createUrlTree'], { url: '/customer/my_orders' });
     router.createUrlTree.and.returnValue('login page' as any);
     TestBed.configureTestingModule({
       providers: [
@@ -36,10 +36,11 @@ describe('Session', () => {
   afterEach(() => localStorage.clear());
 
   const open = (role: 'ADMIN' | 'CUSTOMER') =>
-    TestBed.runInInjectionContext(() => roleGuard(role)(null as any, null as any)) as any;
+    TestBed.runInInjectionContext(() => roleGuard(role)(null as any, { url: '/customer/my_orders' } as any)) as any;
 
   it('sends visitors and the wrong role to the login page', () => {
     expect(open('CUSTOMER')).toBe('login page');
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/customer/my_orders' } });
     logIn('CUSTOMER');
     expect(open('CUSTOMER')).toBeTrue();
     expect(open('ADMIN')).toBe('login page');
@@ -52,7 +53,7 @@ describe('Session', () => {
     expect(request.request.headers.get('Authorization')).toBe('Bearer token');
     request.flush('', { status: 401, statusText: 'Unauthorized' });
     expect(UserStorageService.getToken()).toBeNull();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/customer/my_orders' } });
   });
 
   it('stays signed in when an action is only forbidden', () => {
@@ -60,6 +61,17 @@ describe('Session', () => {
     TestBed.inject(HttpClient).get('/api/admin/orders').subscribe({ error: () => {} });
     http.expectOne('/api/admin/orders').flush('', { status: 403, statusText: 'Forbidden' });
     expect(UserStorageService.getToken()).toBe('token');
+  });
+
+  it('forgets a session that has run out, so the shop opens instead of the login page', () => {
+    const tokenEnding = (when: number) => `x.${btoa(JSON.stringify({ exp: when }))}.x`;
+    logIn('CUSTOMER');
+    localStorage.setItem('ecom-token', tokenEnding(Date.now() / 1000 + 60));
+    UserStorageService.dropExpiredSession();
+    expect(UserStorageService.isCustomerLoggedIn()).toBeTrue();
+    localStorage.setItem('ecom-token', tokenEnding(Date.now() / 1000 - 60));
+    UserStorageService.dropExpiredSession();
+    expect(UserStorageService.isCustomerLoggedIn()).toBeFalse();
   });
 
   it('loads notifications from the configured server', () => {

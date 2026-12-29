@@ -6,7 +6,6 @@ import { AdminComponent } from './admin.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PrimeNGModule } from '../PrimeNGModule';
-import { MessageService } from 'primeng/api';
 import { HttpClientModule } from '@angular/common/http';
 import { PostCategoryComponent } from './components/post-category/post-category.component';
 import { PostProductComponent } from './components/post-product/post-product.component';
@@ -42,7 +41,6 @@ import { CustomersComponent } from './components/customers/customers.component';
     ReactiveFormsModule,
     PrimeNGModule,
     HttpClientModule
-  ],
-  providers: [MessageService]
+  ]
 })
 export class AdminModule { }

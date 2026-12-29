@@ -102,8 +102,14 @@ public class Review {
         }
         reviewDto.setRating(rating);
         reviewDto.setProductId(product.getId());
-        reviewDto.setUserId(user.getId());
-        reviewDto.setUsername(user.getName());
+        reviewDto.setUsername(publicName(user.getName()));
         return reviewDto;
+    }
+
+    /** Reviews are public, so "Asha Rao" is shown as "Asha R." */
+    static String publicName(String name) {
+        if (name == null || name.isBlank()) return "Customer";
+        String[] parts = name.trim().split("\\s+");
+        return parts.length == 1 ? parts[0] : parts[0] + " " + parts[parts.length - 1].charAt(0) + ".";
     }
 }

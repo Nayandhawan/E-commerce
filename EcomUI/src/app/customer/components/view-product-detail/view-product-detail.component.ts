@@ -3,6 +3,9 @@ import { Component, OnInit } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { CustomerService } from '../../services/customer.service';
 import { ActivatedRoute } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { loadCart } from '../../../store/cart/cart.actions';
+import { SignInService } from '../../../services/auth/sign-in.service';
 import { UserStorageService } from '../../../services/storage/user-storage.service';
 
 @Component({
@@ -28,12 +31,23 @@ export class ViewProductDetailComponent implements OnInit {
 
   constructor(private messageService: MessageService,
     private customerService: CustomerService,
-    private activatedRouter: ActivatedRoute
+    private activatedRouter: ActivatedRoute,
+    private store: Store,
+    private signIn: SignInService
   ) {}
 
   ngOnInit() {
-    this.productId = this.activatedRouter.snapshot.params['productId'];
-    this.getProductDetailsById();
+    // Opening a related product keeps this page and only changes the id
+    this.activatedRouter.params.subscribe(params => {
+      this.productId = params['productId'];
+      this.product = this.selectedVariant = null;
+      this.reviews = [];
+      this.galleryImages = [];
+      this.relatedProducts = [];
+      this.isSubscribed = false;
+      window.scrollTo({ top: 0 });
+      this.getProductDetailsById();
+    });
   }
 
   getProductDetailsById() {
@@ -88,7 +102,7 @@ export class ViewProductDetailComponent implements OnInit {
   }
 
   toggleNotify() {
-    if (this.notifyLoading) return;
+    if (this.notifyLoading || !this.signIn.required('Sign in so we know where to send the alert.')) return;
     this.notifyLoading = true;
     const action = this.isSubscribed
       ? this.customerService.unsubscribeFromStock(this.productId)
@@ -122,7 +136,10 @@ export class ViewProductDetailComponent implements OnInit {
       return;
     }
     this.customerService.addToCart(this.productId, this.selectedVariant?.id).subscribe({
-      next: () => this.messageService.add({ severity: 'success', summary: 'Added', detail: 'Product added to cart!', life: 3000 }),
+      next: () => {
+        this.store.dispatch(loadCart());
+        this.messageService.add({ severity: 'success', summary: 'Added', detail: 'Product added to cart!', life: 3000 });
+      },
       error: (err: any) => {
         if (err.status === 409) {
           this.messageService.add({ severity: 'warn', summary: 'Already in Cart', detail: 'This product is already in your cart.', life: 3000 });
@@ -134,6 +151,7 @@ export class ViewProductDetailComponent implements OnInit {
   }
 
   addToWishlist() {
+    if (!this.signIn.required('Sign in to save products to your wishlist.')) return;
     const wishListDto = { productId: this.productId, userId: UserStorageService.getUserId() };
     this.customerService.addProductToWishlist(wishListDto).subscribe({
       next: () => this.messageService.add({ severity: 'success', summary: 'Wishlisted', detail: 'Product added to wishlist!', life: 5000 }),

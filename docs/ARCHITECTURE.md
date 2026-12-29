@@ -57,6 +57,8 @@ erDiagram
 
 **Work out prices in one place.** `CartPricing` holds every total and coupon rule. Amounts are whole rupees and are converted to paise only for Razorpay.
 
+**Let visitors shop first.** A visitor's cart lives in their browser. Signing in sends only product ids, options and quantities to `/api/customer/cart/merge`, and the server sets the prices and checks the stock. For a product in both carts the larger quantity wins, so repeating the request changes nothing.
+
 **Tie tokens to user ids.** An email address can move to another person. An id can't. Resetting a password ends older sessions.
 
 **Let migrations own the schema.** Flyway applies the files in `db/migration`, and Hibernate only checks that they match the code. To change the schema, add a new `V4__…sql` file and never edit an old one.
@@ -66,6 +68,7 @@ erDiagram
 | Path | Who |
 |---|---|
 | `/api/auth/**`, `/api/images/**`, `/api/customer/cart/track/**` | Everyone |
+| `GET /api/customer/products/**`, except stock alerts | Everyone |
 | `/api/payment/webhook` | Requests signed by Razorpay |
 | `/api/admin/**`, `/actuator/**` (except health) | Admins |
 | Every other `/api/**` | Logged-in users, for their own data only |

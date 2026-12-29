@@ -5,14 +5,14 @@ import { SignupComponent } from './signup/signup.component';
 import { TrackOrderComponent } from './track-order/track-order.component';
 import { NotFoundComponent } from './not-found/not-found.component';
 
-import { roleGuard } from './services/auth/role.guard';
+import { roleGuard, shopGuard } from './services/auth/role.guard';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'customer/dashboard', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'signup', component: SignupComponent },
   { path: 'order', component: TrackOrderComponent },
-  { path: 'customer', canActivate: [roleGuard('CUSTOMER')], loadChildren: () => import('./customer/customer.module').then(m => m.CustomerModule) },
+  { path: 'customer', canActivate: [shopGuard], loadChildren: () => import('./customer/customer.module').then(m => m.CustomerModule) },
   { path: 'admin', canActivate: [roleGuard('ADMIN')], loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule) },
   { path: '**', component: NotFoundComponent }
 ];
