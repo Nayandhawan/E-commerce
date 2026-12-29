@@ -31,6 +31,7 @@ The first release, live at [getshopkart.com](https://getshopkart.com) with Razor
 - After signing in, people return to the page they came from.
 - Reviews show "Asha R." instead of the full name, because product pages are now public.
 - Product photos fill their tiles. "You May Also Like" lines up with the rest of the page.
+- Browsers keep the app's versioned files for a year, so repeat visits load faster.
 - Memory use is capped, so the shop fits a small, cheap server.
 - The unfinished microservices version moved to the `archive/microservices` branch.
 
