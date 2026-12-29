@@ -49,7 +49,7 @@ import {
   ChevronLeft, ChevronRight,
   CircleHelp, FilterX, GitCompare, ZoomIn,
   Check, Share2, Save, FileText,
-  ShieldCheck, KeyRound, Undo2, XCircle, Smartphone,
+  ShieldCheck, KeyRound, Undo2, XCircle, Smartphone, Globe, Instagram, Youtube, Linkedin,
   BookMarked, MapPinOff, PackageX, PackageCheck, AlertTriangle, ImagePlus, Upload,
 } from 'lucide-angular';
 
@@ -70,7 +70,7 @@ const ICONS = {
   ChevronLeft, ChevronRight,
   CircleHelp, FilterX, GitCompare, ZoomIn,
   Check, Share2, Save, FileText,
-  ShieldCheck, KeyRound, Undo2, XCircle, Smartphone,
+  ShieldCheck, KeyRound, Undo2, XCircle, Smartphone, Globe, Instagram, Youtube, Linkedin,
   BookMarked, MapPinOff, PackageX, PackageCheck, AlertTriangle, ImagePlus, Upload,
 };
 

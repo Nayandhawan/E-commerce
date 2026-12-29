@@ -1,6 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - 2026-12-29
+
+The first release, live at [getshopkart.com](https://getshopkart.com) with Razorpay in test mode.
+
+### Highlights
+- **Orders need a verified payment.** The server prices the cart, checks Razorpay's signature and places each order once.
+- **Orders survive a closed browser.** A Razorpay webhook places the order if the customer never returns to the page.
+- **Unreported payments are found.** Every five minutes the shop asks Razorpay about unfinished payments from the last day.
+- **Refunds are automatic.** Cancelled, returned, sold-out and changed-cart payments are refunded, with retries if Razorpay is down.
+- **Sizes and colours count.** The chosen option is saved on the order and uses its own stock.
 
 ### Added
 - Scripts in `deploy/` that set up, update, back up and restore the shop on one small AWS Lightsail server, with automatic HTTPS.
@@ -10,6 +19,9 @@
 - People stay signed in for up to 30 days without a visit, using a refresh token that changes on every use.
 - "Log out of all devices" on the profile page.
 - The home page has a section for each category. Its banners show real categories and prices instead of made-up sales.
+- The live shop has its own address, [getshopkart.com](https://getshopkart.com). `www` and the old address forward to it.
+- Real photos for all 48 demo products, with their sources in `docs/demo-images/CREDITS.md`.
+- Links to the author's website, Instagram, YouTube and LinkedIn in the footer.
 
 ### Changed
 - Logging out now ends the session on the server too. Everyone has to sign in once after this update.
@@ -18,6 +30,9 @@
 - New sign-in and sign-up pages, which show the visitor's cart. New customers are signed in straight away.
 - After signing in, people return to the page they came from.
 - Reviews show "Asha R." instead of the full name, because product pages are now public.
+- Product photos fill their tiles. "You May Also Like" lines up with the rest of the page.
+- Memory use is capped, so the shop fits a small, cheap server.
+- The unfinished microservices version moved to the `archive/microservices` branch.
 
 ### Fixed
 - Notifications and order emails name the products instead of saying "order #2".
@@ -25,19 +40,6 @@
 - Clicking a related product changed the address but not the product.
 - On phones: the cart, payment form, orders and admin pages were cut off, Add to Cart needed a mouse, and iPhones zoomed in on every text box.
 - The cart count in the header was missing after a reload and didn't change on product pages.
-
-## [1.0.0] - 2026-12-28
-
-The first release. The main app is ready to deploy with Razorpay test keys.
-
-### Highlights
-- **Orders need a verified payment.** The server prices the cart, checks Razorpay's signature and places each order once.
-- **Orders survive a closed browser.** A Razorpay webhook places the order if the customer never returns to the page.
-- **Unreported payments are found.** Every five minutes the shop asks Razorpay about unfinished payments from the last day.
-- **Refunds are automatic.** Cancelled, returned, sold-out and changed-cart payments are refunded, with retries if Razorpay is down.
-- **Sizes and colours count.** The chosen option is saved on the order and uses its own stock.
-
-### Fixed
 - Unpaid orders, other customers' orders and negative cart totals were possible.
 - Customers could read each other's notifications, wishlists and order items.
 - Order tracking called an endpoint that did not exist.
@@ -52,10 +54,6 @@ The first release. The main app is ready to deploy with Razorpay test keys.
 - Mistyped page addresses showed raw data instead of the "not found" page.
 - The health check failed when email was not configured.
 - A cart could stay stuck loading after a refused change, and stayed visible after logout.
-
-### Changed
-- Memory use is capped, so the shop fits a small, cheap server.
-- The unfinished microservices version moved to the `archive/microservices` branch.
 
 ### Security
 - Login tokens belong to a user id, not an email address, and end when the password is reset.

@@ -4,6 +4,10 @@
 
 **A full-stack online store with real payment, refund and stock handling.**
 
+### [Visit the live shop: getshopkart.com](https://getshopkart.com)
+
+Payments run in Razorpay test mode, so no real money moves. Pay with the test card `4100 2800 0000 1007`, any future date, any CVV and any 4 to 10 digit OTP.
+
 [![CI](https://github.com/Nayandhawan/E-commerce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nayandhawan/E-commerce/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Nayandhawan/E-commerce)](https://github.com/Nayandhawan/E-commerce/releases/latest)
 ![Java 17](https://img.shields.io/badge/Java-17-e76f00)
