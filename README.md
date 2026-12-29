@@ -117,7 +117,7 @@ Each row has a test in [`PaymentFlowTest`](src/test/java/com/stack/ecom/checkout
 ## 🧪 Tests
 
 ```bash
-./mvnw test                                                      # 50 server tests, no database needed
+./mvnw test                                                      # 51 server tests, no database needed
 cd EcomUI && npx ng test --watch=false --browsers=ChromeHeadless # 18 front end tests
 ```
 

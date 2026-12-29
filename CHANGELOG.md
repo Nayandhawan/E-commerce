@@ -20,6 +20,7 @@
 - Reviews show "Asha R." instead of the full name, because product pages are now public.
 
 ### Fixed
+- Notifications and order emails name the products instead of saying "order #2".
 - Pop-up messages covered the Cart and Sign in buttons.
 - Clicking a related product changed the address but not the product.
 - On phones: the cart, payment form, orders and admin pages were cut off, Add to Cart needed a mouse, and iPhones zoomed in on every text box.

@@ -95,6 +95,23 @@ class PaymentFlowTest extends ShopTestSupport {
     }
 
     @Test
+    void messagesNameTheProductInsteadOfTheOrderNumber() throws Exception {
+        User user = newCustomer();
+        Product first = newProduct(500, 5);
+        addToCart(user, first);
+        addToCart(user, newProduct(300, 5));
+        String orderId = startPayment(user, DELIVERY);
+        placeOrder(user, orderId, "pay_named_" + RUN, sign(orderId, "pay_named_" + RUN)).andExpect(status().isCreated());
+        cancel(user).andExpect(status().isOk());
+
+        String items = first.getName() + " and 1 more item";
+        as(user, get("/api/customer/notifications/" + user.getId()))
+                .andExpect(jsonPath("$[*].message").value(org.hamcrest.Matchers.hasItems(
+                        "Order placed: " + items, "Order cancelled: " + items)));
+        verify(emailService).sendOrderConfirmation(eq(user.getEmail()), anyString(), any(), eq(items));
+    }
+
+    @Test
     void priceSentByTheBrowserIsIgnored() throws Exception {
         User user = newCustomer();
         addToCart(user, newProduct(500, 5));

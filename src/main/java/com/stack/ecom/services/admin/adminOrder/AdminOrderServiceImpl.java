@@ -8,6 +8,7 @@ import com.stack.ecom.entity.CartItems;
 import com.stack.ecom.entity.Order;
 import com.stack.ecom.enums.OrderStatus;
 import com.stack.ecom.repository.OrderRepository;
+import com.stack.ecom.services.checkout.CartPricing;
 import com.stack.ecom.services.email.EmailService;
 import com.stack.ecom.services.notification.NotificationService;
 import com.stack.ecom.exceptions.ValidationException;
@@ -57,11 +58,11 @@ public class AdminOrderServiceImpl implements AdminOrderService{
         Long userId = order.getUser().getId();
         if ("Shipped".equalsIgnoreCase(status) && order.getOrderStatus() == OrderStatus.PLACED) {
             order.setOrderStatus(OrderStatus.SHIPPED);
-            notificationService.create(userId, "Your order #" + orderId + " has been shipped!");
-            emailService.sendShippingNotification(order.getUser().getEmail(), order.getUser().getName(), order);
+            notificationService.create(userId, "Shipped: " + CartPricing.describe(order));
+            emailService.sendShippingNotification(order.getUser().getEmail(), order.getUser().getName(), order, CartPricing.describe(order));
         } else if ("Delivered".equalsIgnoreCase(status) && order.getOrderStatus() == OrderStatus.SHIPPED) {
             order.setOrderStatus(OrderStatus.DELIVERED);
-            notificationService.create(userId, "Your order #" + orderId + " has been delivered. Enjoy!");
+            notificationService.create(userId, "Delivered: " + CartPricing.describe(order));
         } else {
             throw new ValidationException("An order that is " + order.getOrderStatus() + " cannot be marked as " + status);
         }
@@ -77,11 +78,11 @@ public class AdminOrderServiceImpl implements AdminOrderService{
             order.setOrderStatus(OrderStatus.RETURNED);
             stockService.release(order);
             refundService.refundOrder(order, "Return approved");
-            notificationService.create(userId, "Your return request for order #" + orderId + " has been approved.");
+            notificationService.create(userId, "Return approved: " + CartPricing.describe(order));
         } else if ("reject".equalsIgnoreCase(action)) {
             order.setOrderStatus(OrderStatus.DELIVERED);
             order.setReturnReason(null);
-            notificationService.create(userId, "Your return request for order #" + orderId + " was rejected.");
+            notificationService.create(userId, "Return rejected: " + CartPricing.describe(order));
         } else {
             throw new ValidationException("Action must be approve or reject");
         }

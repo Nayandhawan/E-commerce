@@ -251,7 +251,7 @@ public class CartServiceImpl implements CartService {
         order.setOrderStatus(OrderStatus.CANCELLED);
         stockService.release(order);
         refundService.refundOrder(order, "Order cancelled by customer");
-        notificationService.create(userId, "Your order #" + orderId + " has been cancelled.");
+        notificationService.create(userId, "Order cancelled: " + CartPricing.describe(order));
         return ResponseEntity.ok(order.getOrderDto());
     }
 
@@ -265,7 +265,7 @@ public class CartServiceImpl implements CartService {
         if (reason.length() > 255) throw new ValidationException("Please keep the reason under 255 characters");
         order.setOrderStatus(OrderStatus.RETURN_REQUESTED);
         order.setReturnReason(reason);
-        notificationService.create(userId, "Your return request for order #" + orderId + " has been submitted.");
+        notificationService.create(userId, "Return requested: " + CartPricing.describe(order));
         return ResponseEntity.ok(order.getOrderDto());
     }
 

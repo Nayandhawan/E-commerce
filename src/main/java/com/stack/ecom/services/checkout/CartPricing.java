@@ -54,6 +54,16 @@ public final class CartPricing {
         return cart.getCartItems() == null ? List.of() : cart.getCartItems();
     }
 
+    /** What was bought, in words, for messages: "Yoga Mat and 2 more items". */
+    public static String describe(Order order) {
+        List<CartItems> items = itemsOf(order);
+        // Empty only when every product in the order has been deleted
+        if (items.isEmpty()) return "your order";
+        String first = items.get(0).getProduct().getName();
+        int more = items.size() - 1;
+        return more == 0 ? first : first + " and " + more + (more == 1 ? " more item" : " more items");
+    }
+
     private static long discount(Coupon coupon, List<CartItems> items) {
         long eligible = subtotal(eligibleItems(coupon, items));
         // Whole rupees, rounded half up
