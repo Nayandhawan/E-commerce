@@ -131,6 +131,7 @@ src/main/java/com/stack/ecom/
 └── filters/ config/     Login tokens and access rules
 src/main/resources/db/migration/   Database schema, one file per change
 EcomUI/                  Angular front end
+deploy/                  Scripts that run the live shop
 docs/                    Architecture, deployment, demo data
 ```
 

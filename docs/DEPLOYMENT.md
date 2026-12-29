@@ -17,21 +17,52 @@ ShopKart ships as one Docker image. It needs MySQL 8 and a folder that survives 
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | No | Order and password reset emails |
 | `PORT` | No | Defaults to `8080`. Most hosts set it for you |
 
-## Railway
+## AWS Lightsail
 
-1. Create a project from this GitHub repo. Railway finds the `Dockerfile` by itself.
-2. Add a **MySQL** database to the project.
-3. In the app's variables, connect the two:
+The live shop runs on one $7 a month server: 1 GB of memory, Ubuntu 24.04. Three containers run on it, defined in [`deploy/docker-compose.yml`](../deploy/docker-compose.yml): Caddy for HTTPS, the app and MySQL. Only Caddy can be reached from the internet.
+
+### First setup
+
+1. In Lightsail, create an **Ubuntu 24.04** instance with 1 GB of memory.
+2. Under **Networking**, attach a static IP and add a firewall rule for **HTTPS (443)**.
+3. Copy the scripts over and run the setup, using your own IP and email address:
+   ```bash
+   scp -i <key> -r deploy ubuntu@<ip>:shopkart
+   ssh -i <key> ubuntu@<ip>
+   cd shopkart && ./setup.sh you@example.com
    ```
-   DB_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?allowPublicKeyRetrieval=true
-   DB_USERNAME=${{MySQL.MYSQLUSER}}
-   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   It adds swap, installs Docker, creates random passwords in `.env`, starts the shop and schedules nightly backups.
+   Without a domain, the shop uses a free [sslip.io](https://sslip.io) address based on its IP.
+4. Run `./configure.sh` to add the Razorpay keys, the Gmail app password and, later, your own domain.
+5. Read the first admin password with `grep ADMIN_PASSWORD .env`, sign in, then choose your own through **Forgot password** on the login page. That needs email to be set up.
+6. Optional demo products, from your own computer. Type the admin password when asked:
+   ```bash
+   read -rs ADMIN_PASSWORD && export ADMIN_PASSWORD
+   ADMIN_EMAIL=you@example.com python3 scripts/seed_demo.py https://<your-domain>
    ```
-4. Add the other settings from the table.
-5. Attach a **volume** to the app at `/app/uploads`. The image doesn't run as root, so if uploads fail with "permission denied", check Railway's [volume documentation](https://docs.railway.com/reference/volumes) on non-root images.
-6. Set the health check path to `/actuator/health`.
-7. Generate a public domain under **Networking**.
-8. Add demo products: `ADMIN_PASSWORD=<yours> python3 scripts/seed_demo.py https://<your-domain>`
+
+### Everyday jobs
+
+Run these on the server, in `~/shopkart`.
+
+| Job | Command |
+|---|---|
+| Install the newest version | `./update.sh` |
+| Back up now | `./backup.sh` |
+| Restore a backup | `./restore.sh backups/<file>.tar.gz` |
+| Read the logs | `sudo docker compose logs --tail 100 app` |
+| Check memory | `sudo docker stats --no-stream` |
+
+- **Updates** never install themselves. Merging to `main` builds a new image, and `update.sh` installs it. It backs up first, and returns to the old version if the new one doesn't start.
+- **Backups** run nightly and the last 7 are kept on the server. They hold customer data, and they disappear with the server, so copy one to your own computer regularly:
+  ```bash
+  scp -i <key> 'ubuntu@<ip>:shopkart/backups/*.tar.gz' <a private folder>
+  ```
+- **The AWS free plan** ends after 6 months, or when its credit runs out. AWS then suspends the server, so upgrade before that date.
+
+### Another host
+
+Any host that runs Docker works. Check that it allows outgoing email on port 587: some cheap plans block it.
 
 ## Razorpay
 
@@ -43,7 +74,7 @@ ShopKart ships as one Docker image. It needs MySQL 8 and a folder that survives 
 
 ## Before real customers
 
-- Take database backups and practise restoring one.
+- Copy a backup off the server and practise restoring it.
 - Set up email, or nobody can reset a password.
 - Search the logs for `Refund for payment attempt`, which marks refunds waiting to be retried.
 - Run only one copy of the app. See [Known limits](../README.md#-known-limits).

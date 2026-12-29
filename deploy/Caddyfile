@@ -1,0 +1,22 @@
+# Caddy gets and renews the HTTPS certificate by itself
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security max-age=31536000
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Only the health check is public
+	@private {
+		path /actuator/*
+		not path /actuator/health
+	}
+	respond @private 404
+
+	reverse_proxy app:8080 {
+		# Wait out a restart instead of showing an error at once
+		lb_try_duration 20s
+	}
+}
