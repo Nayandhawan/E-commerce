@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- A notice at the top of every page that says this is a demo shop with test payments.
 - A Returns & Refunds page, and a Contact Support form that emails the shop. Both are linked in the footer.
 
 ### Fixed
